@@ -22,5 +22,6 @@ The application code lives in `source/`. These notes were written in November 20
 | [14-android-app.md](14-android-app.md) | Proposal for a Google Play app using the existing website, Bubblewrap and a Trusted Web Activity |
 | [15-iphone-app.md](15-iphone-app.md) | Proposal for iPhone Home Screen installation and a native offline guide for the App Store |
 | [16-standalone-apk-plan.md](16-standalone-apk-plan.md) | Implementation plan of the stand-alone Android APK (site and data in the package, no server), built as `tools/android-app/`: the export command, the stand-alone mode of the views, `whereto-local.js`, the preview and its parity tests, the WebView app |
+| [17-adjusting-for-inflation.md](17-adjusting-for-inflation.md) | The prices of the data raised from 2018 to 2026 levels: the rates, what was changed and left alone, the sources |
 
 Tools beside the app, each with its README: `tools/freshness/` (doc 11), `tools/tag-icons/` (doc 13), `tools/android-app/` (the stand-alone APK, docs 14 and 16).
