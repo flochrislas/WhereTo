@@ -1,6 +1,8 @@
 // Makes export/: the site and its data as files, for the stand-alone Android app and its desktop preview, and
 // export-reference.json beside it: the site's own answers to the parity requests, from the same database.
 // Run on the host, with the dev containers up (dev/compose.yaml). See README.md.
+// With --direct (the release workflow of GitHub, .github/workflows/release-apk.yml): no container, PHP runs here
+// in source/, and the empty database whereto_export already exists; steps 1 and 2 are skipped.
 //
 // 1. check that the dev containers are up;
 // 2. create the database whereto_export once (the command rebuilds it, it does not create it);
@@ -23,10 +25,21 @@ const repository = join(here, '..', '..');
 const compose = ['compose', '-f', join(repository, 'dev', 'compose.yaml')];
 const storage = join(repository, 'source', 'storage', 'app');
 const DATABASE = 'whereto_export';
+const direct = process.argv.includes('--direct');
 
 /** Run podman compose with these arguments; the output, or the error with a message */
 function podman(args, options = {}) {
   return execFileSync('podman', [...compose, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', options.quiet ? 'pipe' : 'inherit'], ...options });
+}
+
+/** Run php artisan with these arguments: in the app container, or here in source/ with --direct */
+function artisan(args) {
+  const options = { stdio: ['ignore', 'inherit', 'inherit'] };
+  if (direct) {
+    execFileSync('php', ['artisan', ...args], { ...options, cwd: join(repository, 'source') });
+  } else {
+    podman(['exec', '-T', 'app', 'php', 'artisan', ...args], options);
+  }
 }
 
 function fail(message) {
@@ -55,24 +68,26 @@ if (recovered === 'restored') {
   console.log('An earlier export was interrupted after it was put in place: its leftovers are removed.');
 }
 
-// 1. The dev containers
-let running = '';
-try {
-  running = podman(['ps', '--services', '--filter', 'status=running'], { quiet: true });
-} catch {
-  fail('Cannot run "podman compose": is podman installed? Start the dev containers with: cd dev && podman compose up -d');
-}
-for (const service of ['app', 'db']) {
-  if (!running.split('\n').map(line => line.trim()).includes(service)) {
-    fail(`The dev container "${service}" is not running. Start them with: cd dev && podman compose up -d`);
+if (!direct) {
+  // 1. The dev containers
+  let running = '';
+  try {
+    running = podman(['ps', '--services', '--filter', 'status=running'], { quiet: true });
+  } catch {
+    fail('Cannot run "podman compose": is podman installed? Start the dev containers with: cd dev && podman compose up -d');
   }
-}
+  for (const service of ['app', 'db']) {
+    if (!running.split('\n').map(line => line.trim()).includes(service)) {
+      fail(`The dev container "${service}" is not running. Start them with: cd dev && podman compose up -d`);
+    }
+  }
 
-// 2. The export database, created once
-const psql = sql => podman(['exec', '-T', 'db', 'psql', '-U', 'wheretouser', '-d', 'whereto', '-tAc', sql], { quiet: true }).trim();
-if (psql(`SELECT 1 FROM pg_database WHERE datname = '${DATABASE}'`) !== '1') {
-  console.log(`Creating the database ${DATABASE} (once)`);
-  psql(`CREATE DATABASE ${DATABASE}`);
+  // 2. The export database, created once
+  const psql = sql => podman(['exec', '-T', 'db', 'psql', '-U', 'wheretouser', '-d', 'whereto', '-tAc', sql], { quiet: true }).trim();
+  if (psql(`SELECT 1 FROM pg_database WHERE datname = '${DATABASE}'`) !== '1') {
+    console.log(`Creating the database ${DATABASE} (once)`);
+    psql(`CREATE DATABASE ${DATABASE}`);
+  }
 }
 
 // 3. The export, written by Laravel in the container, then moved here
@@ -80,7 +95,7 @@ const work = join(storage, 'static-export');
 rmSync(work, { recursive: true, force: true });
 console.log('Exporting (rebuilds whereto_export from the seeders)...');
 try {
-  podman(['exec', '-T', 'app', 'php', 'artisan', 'app:export-static', 'storage/app/static-export'], { stdio: ['ignore', 'inherit', 'inherit'] });
+  artisan(['app:export-static', 'storage/app/static-export']);
 } catch {
   fail('The export failed: see the messages above.');
 }
@@ -90,7 +105,7 @@ const requests = join(storage, 'export-requests.json');
 const reference = join(storage, 'export-reference.json');
 writeFileSync(requests, JSON.stringify(parityRequests(work), null, 1));
 try {
-  podman(['exec', '-T', 'app', 'php', 'artisan', 'app:export-reference', 'storage/app/export-requests.json', 'storage/app/export-reference.json'], { stdio: ['ignore', 'inherit', 'inherit'] });
+  artisan(['app:export-reference', 'storage/app/export-requests.json', 'storage/app/export-reference.json']);
 } catch {
   fail('The reference answers could not be written: see the messages above.');
 }

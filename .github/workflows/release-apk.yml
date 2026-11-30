@@ -1,0 +1,165 @@
+# Builds the stand-alone Android app (tools/android-app/) and attaches the APK to a GitHub release.
+# Runs when a release is published: a few minutes later whereto-<date>.apk is among its files.
+#
+# The same steps as "npm run build" on a laptop (tools/android-app/README.md): the export of the site from the
+# seeders, the tests of the app on that export, then the APK, built in the container of the Containerfile.
+#
+# The APK must be signed with the same key as the earlier ones, or a phone refuses it as an update. The key is
+# the repository secret APK_KEYSTORE_BASE64: the file tools/android-app/.keystore/debug.keystore of the laptop,
+# in base64 (see the README, "Releases on GitHub"). Without it a release fails rather than publish an APK
+# signed with a new key.
+name: Release APK
+
+on:
+  release:
+    types: [published]
+  # By hand, from the Actions tab: build again the APK of an existing release (it replaces the file)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release to build and attach the APK to
+        required: true
+        type: string
+  # A pull request that changes this file tries it: the same build, signed with a throwaway key, and the
+  # APK kept as an artifact of the run instead of attached to a release
+  pull_request:
+    paths:
+      - .github/workflows/release-apk.yml
+
+# One build at a time per release
+concurrency:
+  group: release-apk-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Build and attach the APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      # To add a file to the release
+      contents: write
+
+    env:
+      # Empty on a pull request: then nothing is attached
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+    # The export rebuilds the database whereto_export (the "export" connection of config/database.php) and
+    # refuses any other name
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: whereto_export
+          POSTGRES_USER: whereto
+          POSTGRES_PASSWORD: whereto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U whereto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      # The code of the release's tag (of the pull request, when trying the workflow)
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || '' }}
+
+      # First, so that a release without the key fails in seconds and not after the whole build.
+      # The secret goes through the environment, never into the command line or the log.
+      - name: Put the signing key in place
+        working-directory: tools/android-app
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$APK_KEYSTORE_BASE64" ]; then
+            mkdir -p .keystore
+            printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > .keystore/debug.keystore
+            chmod 600 .keystore/debug.keystore
+            echo "The signing key of the repository is in place."
+          elif [ -n "$TAG" ]; then
+            echo "::error::The secret APK_KEYSTORE_BASE64 is not set: the APK would be signed with a new key and no phone would accept it as an update. See tools/android-app/README.md, \"Releases on GitHub\"."
+            exit 1
+          else
+            echo "No signing key (a trial run): build-apk.sh makes a throwaway one."
+          fi
+
+      - name: Set up PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_pgsql, pgsql, bcmath, intl, zip, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ hashFiles('source/composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install the PHP dependencies
+        working-directory: source
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare the environment file
+        working-directory: source
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=whereto/; s/^DB_PASSWORD=.*/DB_PASSWORD=whereto/' .env
+          php artisan key:generate --no-interaction
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      # --direct: PHP runs here, not in the dev containers of a laptop
+      - name: Export the site
+        working-directory: tools/android-app
+        run: node export.mjs --direct
+
+      - name: Install Playwright and Chromium
+        working-directory: e2e
+        run: |
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+
+      # The Node tests, then the app in a browser on the export, compared with the site's own answers
+      - name: Test the app on the export
+        working-directory: tools/android-app
+        run: npm test
+
+      # In podman, like on a laptop: the image of the Containerfile has the pinned JDK and Android SDK
+      - name: Build the APK
+        working-directory: tools/android-app
+        run: ./build-apk.sh
+
+      - name: Attach the APK to the release
+        if: env.TAG != ''
+        working-directory: tools/android-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" build/whereto-*.apk --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Keep the APK of a trial run
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: whereto-apk-trial
+          path: tools/android-app/build/whereto-*.apk
+          retention-days: 3
+
+      - name: Keep the report of the browser tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7

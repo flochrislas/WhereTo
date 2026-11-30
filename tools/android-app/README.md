@@ -79,6 +79,29 @@ npm run install-apk
 The version of the app is the date of the export (Settings > Apps > WhereTo shows it), and its version code grows
 with it, so a newer build installs over an older one.
 
+## Releases on GitHub
+
+Publishing a release on GitHub builds the APK and attaches it to the release, a few minutes later, as
+`whereto-<date>.apk`: the workflow `.github/workflows/release-apk.yml`. It checks out the release's tag and does
+what `npm run build` does: the export (`node export.mjs --direct`: PHP on the runner and a PostgreSQL service, no
+dev container), the tests, then `build-apk.sh`. If a test fails, nothing is attached.
+
+The APK must be signed with the key of the earlier ones (`.keystore/debug.keystore`, see "Troubleshooting"), so
+the workflow reads it from the repository secret `APK_KEYSTORE_BASE64`. Set it once, from this folder:
+
+```sh
+base64 -w0 .keystore/debug.keystore | gh secret set APK_KEYSTORE_BASE64
+```
+
+Without the secret a release fails at its first step rather than publish an APK that no phone would accept as an
+update. Keep `.keystore/` on the laptop too: the secret cannot be read back from GitHub.
+
+- **Build again the APK of a release** (a failed run, a fixed workflow): Actions > Release APK > Run workflow, with
+  the tag. The new file replaces the old one.
+- **Trying a change of the workflow**: a pull request that changes the workflow file runs it, and keeps the APK as
+  an artifact of the run for three days instead of attaching it.
+- The app's version is still the date of the export (the time of the workflow run), not the name of the tag.
+
 ## The export database
 
 `app:export-static` drops and rebuilds a whole database, so it only ever works on the `export` connection of
