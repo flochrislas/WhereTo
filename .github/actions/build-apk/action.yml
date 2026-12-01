@@ -1,0 +1,80 @@
+# The steps that make the stand-alone Android app on a GitHub runner, shared by the two jobs of
+# .github/workflows/release-apk.yml (the release and the trial): the export of the site from the seeders, the
+# tests of the app on that export, then the APK, in tools/android-app/build/.
+#
+# The job that uses it provides the checked-out code and a PostgreSQL service on 127.0.0.1:5432 with the empty
+# database whereto_export (user and password "whereto"). It reads no secret: the APK is signed with the key
+# found in tools/android-app/.keystore/, or with a new one that build-apk.sh makes when there is none.
+name: Build the WhereTo APK
+description: Export the site, test the app on the export, and build the APK
+
+runs:
+  using: composite
+  steps:
+    - name: Set up PHP 8.5
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.5'
+        extensions: pdo_pgsql, pgsql, bcmath, intl, zip, mbstring
+        coverage: none
+        tools: composer:v2
+
+    - name: Cache Composer packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/composer
+        key: composer-${{ hashFiles('source/composer.lock') }}
+        restore-keys: composer-
+
+    - name: Install the PHP dependencies
+      shell: bash
+      working-directory: source
+      run: composer install --no-interaction --prefer-dist --no-progress
+
+    - name: Prepare the environment file
+      shell: bash
+      working-directory: source
+      run: |
+        cp .env.example .env
+        sed -i 's/^DB_USERNAME=.*/DB_USERNAME=whereto/; s/^DB_PASSWORD=.*/DB_PASSWORD=whereto/' .env
+        php artisan key:generate --no-interaction
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: e2e/package-lock.json
+
+    # --direct: PHP runs here, not in the dev containers of a laptop
+    - name: Export the site
+      shell: bash
+      working-directory: tools/android-app
+      run: node export.mjs --direct
+
+    - name: Install Playwright and Chromium
+      shell: bash
+      working-directory: e2e
+      run: |
+        npm ci --no-fund --no-audit
+        npx playwright install --with-deps chromium
+
+    # The Node tests, then the app in a browser on the export, compared with the site's own answers
+    - name: Test the app on the export
+      shell: bash
+      working-directory: tools/android-app
+      run: npm test
+
+    # In podman, like on a laptop: the image of the Containerfile has the pinned JDK and Android SDK
+    - name: Build the APK
+      shell: bash
+      working-directory: tools/android-app
+      run: ./build-apk.sh
+
+    - name: Keep the report of the browser tests
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: e2e/playwright-report
+        retention-days: 7
