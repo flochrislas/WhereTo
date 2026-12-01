@@ -1,0 +1,158 @@
+# Builds the stand-alone Android app (tools/android-app/) and attaches the APK to a GitHub release.
+# Runs when a release is published: a few minutes later whereto-<tag>.apk is among its files.
+#
+# The same steps as "npm run build" on a laptop (tools/android-app/README.md): the export of the site from the
+# seeders, the tests of the app on that export, then the APK, built in the container of the Containerfile.
+# They are in .github/actions/build-apk/, shared by the two jobs below.
+#
+# The APK must be signed with the same key as the earlier ones, or a phone refuses it as an update. Whoever
+# holds that key can sign an APK that installs over the real app, so it is kept away from pull requests:
+#   - it is the secret APK_KEYSTORE_BASE64 of the environment "release", not of the repository. GitHub gives an
+#     environment's secrets only to a job that names the environment, and "release" only accepts runs on a tag
+#     named v*, no branch (Settings > Environments): a pull request cannot reach it, even by changing this file;
+#   - the tags named v* can only be created, moved or deleted by the administrators of the repository (Settings >
+#     Rules > Rulesets): the code that is built with the key is code they chose. So a release must have a tag
+#     named v*. Both rules are GitHub's, with the same pattern: this file has no rule of its own to keep in step.
+#     The job always builds the commit of the tag it runs on, never a tag named in an input;
+#   - only the job "release" names it. The job "trial", the one a pull request runs, has no secret and
+#     read-only rights, and signs with a key made for the occasion.
+# See the README, "Releases on GitHub".
+name: Release APK
+
+on:
+  release:
+    types: [published]
+  # By hand, from the Actions tab, to build again the APK of an existing release (it replaces the file):
+  # "Run workflow", then "Use workflow from" > Tags > the release's tag. No input: the tag is the one the run
+  # is on, so the environment's rule applies to it. A run on a branch is refused by the environment.
+  workflow_dispatch:
+  # A pull request that changes these files tries them: the same build, and the APK kept as an artifact of
+  # the run instead of attached to a release
+  pull_request:
+    paths:
+      - .github/workflows/release-apk.yml
+      - .github/actions/build-apk/**
+
+# One build at a time per release
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+# Nothing by default: each job asks for what it needs
+permissions: {}
+
+jobs:
+  release:
+    name: Build and attach the APK
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Where the signing key is; see the top of this file
+    environment: release
+    permissions:
+      # To add a file to the release
+      contents: write
+
+    env:
+      # The tag the run is on: the release's, or the one chosen for a run by hand
+      TAG: ${{ github.ref_name }}
+
+    # The export rebuilds the database whereto_export (the "export" connection of config/database.php) and
+    # refuses any other name
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: whereto_export
+          POSTGRES_USER: whereto
+          POSTGRES_PASSWORD: whereto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U whereto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      # The run is on the tag itself, for a release and for a run by hand alike: the environment has already
+      # refused anything else. Checked again here so that the reason is said if that setting is ever loosened.
+      - name: Check that the run is on a tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::This job builds a release tag. Run it on the tag (Actions > Release APK > Run workflow > Use workflow from > Tags), not on a branch."
+            exit 1
+          fi
+          echo "Building the release $TAG"
+
+      # The commit of the tag: the default of the action for a run on a tag
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # First, so that a release without the key fails in seconds and not after the whole build.
+      # The secret goes through the environment, never into the command line or the log.
+      - name: Put the signing key in place
+        working-directory: tools/android-app
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$APK_KEYSTORE_BASE64" ]; then
+            echo "::error::The secret APK_KEYSTORE_BASE64 of the environment \"release\" is not set: the APK would be signed with a new key and no phone would accept it as an update. See tools/android-app/README.md, \"Releases on GitHub\"."
+            exit 1
+          fi
+          mkdir -p .keystore
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > .keystore/debug.keystore
+          chmod 600 .keystore/debug.keystore
+
+      - name: Export, test and build
+        uses: ./.github/actions/build-apk
+
+      # One name per release, whatever the day of the build: building again replaces the file (--clobber
+      # replaces a file of the same name only). The date of the data is the version shown by Android.
+      - name: Attach the APK to the release
+        working-directory: tools/android-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="whereto-$(printf '%s' "$TAG" | tr -c 'A-Za-z0-9._-' '-').apk"
+          cp build/whereto-*.apk "$RUNNER_TEMP/$name"
+          gh release upload "$TAG" "$RUNNER_TEMP/$name" --clobber --repo "$GITHUB_REPOSITORY"
+
+  trial:
+    name: Trial build (nothing published)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The code of a pull request runs here: no secret, and nothing it could write to
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: whereto_export
+          POSTGRES_USER: whereto
+          POSTGRES_PASSWORD: whereto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U whereto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # No key in place: build-apk.sh makes one, used for this APK only
+      - name: Export, test and build
+        uses: ./.github/actions/build-apk
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: whereto-apk-trial
+          path: tools/android-app/build/whereto-*.apk
+          retention-days: 3

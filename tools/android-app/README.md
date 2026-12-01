@@ -79,6 +79,48 @@ npm run install-apk
 The version of the app is the date of the export (Settings > Apps > WhereTo shows it), and its version code grows
 with it, so a newer build installs over an older one.
 
+## Releases on GitHub
+
+Publishing a release on GitHub **with a tag named `v...`** (`v1.0`, `v2026.12`) builds the APK and attaches it to the release, a few minutes later, as
+`whereto-<tag>.apk`: the workflow `.github/workflows/release-apk.yml`. It checks out the release's tag and does
+what `npm run build` does: the export (`node export.mjs --direct`: PHP on the runner and a PostgreSQL service, no
+dev container), the tests, then `build-apk.sh`. If a test fails, nothing is attached.
+
+The APK must be signed with the key of the earlier ones (`.keystore/debug.keystore`, see "Troubleshooting").
+Whoever holds that key can sign an APK that installs over the real app, so on GitHub it is not a secret of the
+repository, which any pull request from a branch of the repository could use: it is the secret
+`APK_KEYSTORE_BASE64` of the **environment `release`** (Settings > Environments). Only the job that publishes
+names that environment, and the environment only accepts runs on a tag named `v*`, and on no branch. A ruleset
+(Settings > Rules > Rulesets) lets only the administrators of the repository create, move or delete the `v*` tags:
+the code built with the key is code they chose. A release on any other tag fails without building. Set once,
+from this folder:
+
+```sh
+gh api -X PUT repos/flochrislas/WhereTo/environments/release \
+    -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api -X POST repos/flochrislas/WhereTo/environments/release/deployment-branch-policies -f name='v*' -f type=tag
+gh api -X POST repos/flochrislas/WhereTo/rulesets --input - <<'EOF'
+{ "name": "Release tags (v*): admins only", "target": "tag", "enforcement": "active",
+  "bypass_actors": [{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }],
+  "conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
+  "rules": [{ "type": "creation" }, { "type": "update" }, { "type": "deletion" }] }
+EOF
+base64 -w0 .keystore/debug.keystore | gh secret set APK_KEYSTORE_BASE64 --env release
+```
+
+Without the secret a release fails at its first step rather than publish an APK that no phone would accept as an
+update. Keep `.keystore/` on the laptop too: the secret cannot be read back from GitHub.
+
+- **Build again the APK of a release** (a failed run): Actions > Release APK > Run workflow, and under "Use
+  workflow from" choose Tags and the release's tag. The run is on the tag itself, so it builds that commit with
+  that commit's workflow, and a run on a branch is refused. The file has one name per release, so the new one replaces the old one, even on
+  another day.
+- **Trying a change of the workflow**: a pull request that changes the workflow (or its steps, in
+  `.github/actions/build-apk/`) runs the build in another job, which has no secret and read-only rights. Its APK
+  is signed with a key made for the occasion, so it does not install over the real app, and is kept as an
+  artifact of the run for three days.
+- The app's version is still the date of the export (the time of the workflow run), not the name of the tag.
+
 ## The export database
 
 `app:export-static` drops and rebuilds a whole database, so it only ever works on the `export` connection of
