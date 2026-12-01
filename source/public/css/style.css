@@ -614,6 +614,23 @@ td {
 .tag[aria-pressed="true"] {
   background-color: var(--chip);
   color: var(--color-txt-tag);
+  position: relative; /* for the cross below */
+}
+
+/* A small cross in the top right corner of a selected tag: it says that a click takes the tag away. Only a
+   sign: the whole tag is the button, the cross does nothing of its own and is not read aloud (the empty text
+   after the slash; the first line is for the browsers that do not know that syntax) */
+.tag[aria-pressed="true"]::after {
+  content: "\00D7";
+  content: "\00D7" / "";
+  position: absolute;
+  top: .1rem;
+  right: .3rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-txt-tag);
+  pointer-events: none;
 }
 
 /* The sort button of the current order */
