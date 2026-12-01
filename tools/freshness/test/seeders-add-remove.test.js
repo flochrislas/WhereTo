@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseSeederFull, planPlaceAdd, planPlaceRemoval, checkNewPlace } from '../lib/seeders.js';
+import { parseSeederFull, planPlaceAdd, planPlaceRemoval, planPlaceEdit, checkNewPlace } from '../lib/seeders.js';
 import { templateKeys, validateNewPlace, knownKeys } from '../lib/editor.js';
 
 const FIXTURES = new URL('./fixtures/', import.meta.url).pathname;
@@ -243,4 +243,97 @@ test('the same variable name in another method is other code, not a line of the 
 test('adding then removing the new place gives the text back', () => {
     const added = planPlaceAdd(file, 'restaurants', newPlace(), restoText);
     assert.equal(planPlaceRemoval(file, 'restaurants', added.index, added.after).after, restoText);
+});
+
+// ---- The id of a place: the number in its addresses, written in the seeder ----
+
+// The fixture numbered like the real seeders: 'id' => 1, 2, 3... as the first key of each block, and the
+// record of the highest id given as a constant of the class.
+const numbered = (text) => {
+    let id = 0;
+    let inComment = false;
+    const lines = text.split('\n').flatMap((line) => {
+        if (line.trim().startsWith('/*')) inComment = !line.includes('*/');
+        else if (inComment && line.includes('*/')) inComment = false;
+        return !inComment && /::create\(\[$/.test(line) ? [line, `${line.match(/^\s*/)[0]}    'id' => ${++id},`] : [line];
+    });
+    const open = lines.findIndex((line, i) => line === '{' && /^class /.test(lines[i - 1]));
+    assert.notEqual(open, -1);
+    lines.splice(open + 1, 0, `    public const HIGHEST_ID_GIVEN = ${id};`, '');
+    return lines.join('\n');
+};
+const recordOf = (text) => Number(text.match(/public const HIGHEST_ID_GIVEN = (\d+);/)[1]);
+const numberedText = numbered(restoText);
+// [id, name] of every place, in the order of the file (the fixture has a place written twice: no map by name)
+const idsOf = (text) => parseSeederFull(text, 'restaurants').map((p) => [p.fields.find((f) => f.key === 'id')?.value, p.name]);
+
+test('the numbered fixture has one id per place', () => {
+    assert.deepEqual(idsOf(numberedText).map(([id]) => id), Array.from({ length: 13 }, (_, i) => i + 1));
+});
+
+test('regression: removing a place leaves the id of every other place as it was', () => {
+    const before = idsOf(numberedText);
+    const plan = planPlaceRemoval(file, 'restaurants', 0, numberedText);
+    // The same [id, name] pairs as before, less the first: by position, the second place would now be number 1
+    assert.deepEqual(idsOf(plan.after), before.slice(1));
+    assert.equal(idsOf(plan.after)[0][0], 2);
+});
+
+test('a new place takes the id after the highest one given, written first, even when a lower one is free', () => {
+    const removed = planPlaceRemoval(file, 'restaurants', 2, numberedText).after;
+    assert.equal(recordOf(removed), 13); // a removal leaves the record alone
+    const plan = planPlaceAdd(file, 'restaurants', newPlace(), removed);
+    const added = parseSeederFull(plan.after, 'restaurants').at(-1);
+    assert.deepEqual(added.fields.slice(0, 2), [{ key: 'id', value: 14 }, { key: 'name', value: 'Menya Musashi' }]);
+    assert.ok(plan.after.includes("        $resto = Restaurant::create([\n            'id' => 14,\n            'name' => 'Menya Musashi',"));
+    assert.equal(recordOf(plan.after), 14);
+});
+
+test('regression: the id of the removed place with the highest number is not given to the next new place', () => {
+    const removed = planPlaceRemoval(file, 'restaurants', 12, numberedText).after;
+    assert.equal(Math.max(...idsOf(removed).map(([id]) => id)), 12); // 13 looks free
+    assert.equal(recordOf(removed), 13);
+    const first = planPlaceAdd(file, 'restaurants', newPlace(), removed);
+    assert.equal(idsOf(first.after).at(-1)[0], 14);
+    // And again: remove the new one, add another
+    const again = planPlaceRemoval(file, 'restaurants', 12, first.after).after;
+    const second = planPlaceAdd(file, 'restaurants', newPlace({ fields: { ...newPlace().fields, name: 'Another' } }), again);
+    assert.deepEqual(idsOf(second.after).at(-1), [15, 'Another']);
+    assert.equal(recordOf(second.after), 15);
+});
+
+test('the reader refuses an id above the record, a numbered seeder without its record, and a record written twice or another way', () => {
+    assert.throws(() => parseSeederFull(numberedText.replace('HIGHEST_ID_GIVEN = 13;', 'HIGHEST_ID_GIVEN = 12;'), 'restaurants'), /the id 13 of the place .* is above HIGHEST_ID_GIVEN \(12, line \d+\): raise the constant to 13/);
+    assert.throws(() => parseSeederFull(numberedText.replace(/\n.*HIGHEST_ID_GIVEN = 13;/, ''), 'restaurants'), /has no HIGHEST_ID_GIVEN constant/);
+    assert.throws(() => parseSeederFull(numberedText.replace('    public const HIGHEST_ID_GIVEN = 13;', '    public const HIGHEST_ID_GIVEN = 13;\n    public const HIGHEST_ID_GIVEN = 14;'), 'restaurants'), /written twice/);
+    assert.throws(() => parseSeederFull(numberedText.replace('public const HIGHEST_ID_GIVEN = 13;', 'const HIGHEST_ID_GIVEN = 13;'), 'restaurants'), /not written as expected/);
+    // A record above every id is the normal state after a removal
+    assert.equal(parseSeederFull(numberedText.replace('HIGHEST_ID_GIVEN = 13;', 'HIGHEST_ID_GIVEN = 40;'), 'restaurants').length, 13);
+});
+
+test('a seeder without ids gets none for a new place', () => {
+    const plan = planPlaceAdd(file, 'restaurants', newPlace(), restoText);
+    assert.equal(parseSeederFull(plan.after, 'restaurants').at(-1).fields.some((f) => f.key === 'id'), false);
+});
+
+test('the id is not edited, not typed for a new place, and not offered as a key', () => {
+    assert.throws(() => planPlaceEdit(file, 'restaurants', 0, { fields: { id: 99 } }, numberedText), /not edited/);
+    assert.throws(() => planPlaceAdd(file, 'restaurants', newPlace({ fields: { ...newPlace().fields, id: 99 } }), numberedText), /not edited/);
+    const places = parseSeederFull(numberedText, 'restaurants');
+    assert.equal(knownKeys('restaurants', places).includes('id'), false);
+    assert.equal(templateKeys('restaurants', places).includes('id'), false);
+    assert.throws(() => validateNewPlace(newPlace({ fields: { ...newPlace().fields, id: 99 } }), knownKeys('restaurants', places)), /unexpected key 'id'/);
+});
+
+test('the reader refuses an id used twice, an id that is not a whole number from 1, and a place without one among numbered places', () => {
+    assert.throws(() => parseSeederFull(numberedText.replace("'id' => 2,", "'id' => 1,"), 'restaurants'), /the id 1 of the place .* is already the id of/);
+    assert.throws(() => parseSeederFull(numberedText.replace("'id' => 2,", "'id' => 0,"), 'restaurants'), /whole number from 1/);
+    assert.throws(() => parseSeederFull(numberedText.replace("'id' => 2,", "'id' => '2',"), 'restaurants'), /whole number from 1/);
+    assert.throws(() => parseSeederFull(numberedText.replace(/\n\s*'id' => 2,/, ''), 'restaurants'), /has no id, while the other places/);
+});
+
+test('an edit of a numbered place keeps its id, and the other edits still find their lines', () => {
+    const plan = planPlaceEdit(file, 'restaurants', 1, { fields: { name_ja: 'テスト', business_status: 'CLOSED_PERMANENTLY', points: 'New.' } }, numberedText);
+    assert.deepEqual(idsOf(plan.after).map(([id]) => id), idsOf(numberedText).map(([id]) => id));
+    assert.equal(parseSeederFull(plan.after, 'restaurants')[1].fields.find((f) => f.key === 'name_ja').value, 'テスト');
 });

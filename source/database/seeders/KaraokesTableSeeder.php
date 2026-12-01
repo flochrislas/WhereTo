@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\DB;
 class KaraokesTableSeeder extends Seeder
 {
     /**
+     * The highest id ever given to a place of this seeder. A new place takes the next number and raises this
+     * one; removing a place never lowers it, so the address of a removed place is not given to another
+     * (doc/03-data-model.md, "Seeders"). Kept up to date by the seeder editor (tools/freshness).
+     */
+    public const HIGHEST_ID_GIVEN = 4;
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -18,6 +25,7 @@ class KaraokesTableSeeder extends Seeder
         DB::table('karaokes')->delete();
 
         $karaoke = Karaoke::create([
+            'id' => 1,
             'name' => 'Karaoke-kan',
             'name_ja' => 'カラオケ館',
             'business_status' => 'OPERATIONAL',
@@ -36,6 +44,7 @@ class KaraokesTableSeeder extends Seeder
         $karaoke->fillCoordinatesFromString('35.660434, 139.698699');
 
         $karaoke = Karaoke::create([
+            'id' => 2,
             'name' => 'Joysound',
             'name_ja' => 'ジョイサウンド',
             'business_status' => 'OPERATIONAL',
@@ -53,6 +62,7 @@ class KaraokesTableSeeder extends Seeder
         $karaoke->fillCoordinatesFromString('35.658400, 139.699813');
 
         $karaoke = Karaoke::create([
+            'id' => 3,
             'name' => 'Joysound',
             'name_ja' => 'ジョイサウンド',
             'business_status' => 'OPERATIONAL',
@@ -70,6 +80,7 @@ class KaraokesTableSeeder extends Seeder
         $karaoke->fillCoordinatesFromString('35.657687, 139.698939');
 
         $karaoke = Karaoke::create([
+            'id' => 4,
             'name' => 'Uta hiroba',
             'name_ja' => '歌広場',
             'business_status' => 'OPERATIONAL',
