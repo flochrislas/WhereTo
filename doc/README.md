@@ -23,5 +23,6 @@ The application code lives in `source/`. These notes were written in November 20
 | [15-iphone-app.md](15-iphone-app.md) | Proposal for iPhone Home Screen installation and a native offline guide for the App Store |
 | [16-standalone-apk-plan.md](16-standalone-apk-plan.md) | Implementation plan of the stand-alone Android APK (site and data in the package, no server), built as `tools/android-app/`: the export command, the stand-alone mode of the views, `whereto-local.js`, the preview and its parity tests, the WebView app |
 | [17-adjusting-for-inflation.md](17-adjusting-for-inflation.md) | The prices of the data raised from 2018 to 2026 levels: the rates, what was changed and left alone, the sources |
+| [18-hosting-on-github-pages.md](18-hosting-on-github-pages.md) | The website as files on GitHub Pages, for free: the web variant of the stand-alone export (base path, final slashes, what a website wants back, the search engines), the workflow that publishes it, the limits, what is not verified |
 
-Tools beside the app, each with its README: `tools/freshness/` (doc 11), `tools/tag-icons/` (doc 13), `tools/android-app/` (the stand-alone APK, docs 14 and 16).
+Tools beside the app, each with its README: `tools/freshness/` (doc 11), `tools/tag-icons/` (doc 13), `tools/android-app/` (the stand-alone APK, docs 14 and 16, and the website on GitHub Pages, doc 18).

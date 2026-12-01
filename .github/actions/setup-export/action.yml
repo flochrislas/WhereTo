@@ -1,0 +1,54 @@
+# What a GitHub runner needs before it can export the site as files and test the export (tools/android-app/):
+# PHP with the dependencies of the application and its environment file, Node.js, and Playwright with Chromium.
+# Shared by the build of the Android app (.github/actions/build-apk/) and by the website on GitHub Pages
+# (.github/workflows/pages.yml).
+#
+# The job that uses it provides the checked-out code and a PostgreSQL service on 127.0.0.1:5432 with the empty
+# database whereto_export (user and password "whereto"). It reads no secret.
+name: Set up the export of WhereTo
+description: PHP, the application's dependencies and environment file, Node.js, Playwright and Chromium
+
+runs:
+  using: composite
+  steps:
+    - name: Set up PHP 8.5
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.5'
+        extensions: pdo_pgsql, pgsql, bcmath, intl, zip, mbstring
+        coverage: none
+        tools: composer:v2
+
+    - name: Cache Composer packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/composer
+        key: composer-${{ hashFiles('source/composer.lock') }}
+        restore-keys: composer-
+
+    - name: Install the PHP dependencies
+      shell: bash
+      working-directory: source
+      run: composer install --no-interaction --prefer-dist --no-progress
+
+    - name: Prepare the environment file
+      shell: bash
+      working-directory: source
+      run: |
+        cp .env.example .env
+        sed -i 's/^DB_USERNAME=.*/DB_USERNAME=whereto/; s/^DB_PASSWORD=.*/DB_PASSWORD=whereto/' .env
+        php artisan key:generate --no-interaction
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: e2e/package-lock.json
+
+    - name: Install Playwright and Chromium
+      shell: bash
+      working-directory: e2e
+      run: |
+        npm ci --no-fund --no-audit
+        npx playwright install --with-deps chromium

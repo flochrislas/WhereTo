@@ -44,7 +44,10 @@ class StaticExporter
         'karaokes' => [Karaoke::class, KaraokeSearch::class],
     ];
 
-    /** The public files the pages load. Not index.php, sw.js (no service worker in the app) nor manifest.json */
+    /**
+     * The public files the pages load. Not index.php, nor sw.js (no service worker in the export); manifest.json
+     * only in the web variant, rewritten (writeManifest())
+     */
     private const ASSET_DIRECTORIES = ['css', 'js', 'fonts', 'icons'];
 
     private const ASSET_FILES = ['favicon.ico'];
@@ -55,19 +58,50 @@ class StaticExporter
     /**
      * Prepare the run, before the database is rebuilt or anything is asked: the array cache and session, and the
      * stand-alone mode of the views (or the website's answers, for the reference of the parity tests: null).
+     * With $webUrl, the web variant of the mode (App\Support\Standalone): the public address of the export, which
+     * becomes APP_URL for the run, so that the canonical addresses and the sitemap name it (App\Support\PublicUrl).
      *
      * The array cache first of all: the seeders end with Cache::flush(), which must not empty the dev cache, and the
      * search caches its results forever, which must neither be read from an earlier database nor left behind.
      * The array session: thousands of internal requests must not write a session file each. Both are read when a
      * store is first used, and nothing uses one before this in a console command.
      */
-    public static function prepare(?string $standaloneDate): void
+    public static function prepare(?string $standaloneDate, ?string $webUrl = null): void
     {
         config([
             'cache.default' => 'array',
             'session.driver' => 'array',
             'whereto.standalone' => $standaloneDate,
+            'whereto.web_url' => $webUrl,
         ]);
+        if ($webUrl !== null) {
+            config(['app.url' => rtrim($webUrl, '/')]);
+        }
+    }
+
+    /**
+     * Why an address cannot be the public address of the web variant, or null when it can: http(s), a host, at
+     * most a path (the base path), and nothing else
+     */
+    public static function refuseWebUrl(string $url): ?string
+    {
+        $parts = parse_url($url);
+        if ($parts === false || ! in_array($parts['scheme'] ?? '', ['http', 'https'], true) || ($parts['host'] ?? '') === '') {
+            return "$url is not an http(s) address.";
+        }
+        if (array_diff(array_keys($parts), ['scheme', 'host', 'port', 'path']) !== []) {
+            return "$url must be an address and a folder only: no query string, no fragment, no user.";
+        }
+        // The base path goes into the pages and into a script: plain folder names only
+        $path = $parts['path'] ?? '';
+        if (! preg_match('#^(/[A-Za-z0-9._~-]+)*/?$#', $path)) {
+            return "The folder of $url has characters other than letters, digits, dot, hyphen, underscore and tilde.";
+        }
+        if (array_intersect(explode('/', $path), ['.', '..']) !== []) {
+            return "The folder of $url has a \".\" or \"..\" segment.";
+        }
+
+        return null;
     }
 
     /** Was prepare() called, so that the export may run */
@@ -102,7 +136,7 @@ class StaticExporter
             foreach (LocaleUrl::locales() as $locale) {
                 $this->writePage($dir, LocaleUrl::route("$kind.main", [], false, $locale));
                 foreach ($ids as $id) {
-                    $this->writePage($dir, LocaleUrl::route("$kind.details", $id, false, $locale));
+                    $this->writePage($dir, LocaleUrl::route("$kind.details", $id, false, $locale), fragment: true);
                     $this->writePage($dir, LocaleUrl::route("$kind.details.single", $id, false, $locale));
                 }
             }
@@ -113,7 +147,17 @@ class StaticExporter
         $this->writeSuggestions($dir);
         $this->writeStrings($dir);
         $this->copyAssets($dir);
-        $this->writeJson($dir.'/app-data/meta.json', ['exportDate' => Standalone::exportDate(), 'places' => $places]);
+        if (Standalone::web()) {
+            $this->writeWebFiles($dir);
+        }
+        // basePath: null in the export of the Android app, the base path of the web variant ("" at the root of a
+        // host). The preview and the browser tests of tools/android-app read it to serve and test the right variant
+        $this->writeJson($dir.'/app-data/meta.json', [
+            'exportDate' => Standalone::exportDate(),
+            'places' => $places,
+            'webUrl' => Standalone::webUrl(),
+            'basePath' => Standalone::web() ? Standalone::basePath() : null,
+        ]);
         $this->checkNoDebugbar($dir);
 
         return ['files' => $this->files, 'places' => $places];
@@ -147,11 +191,66 @@ class StaticExporter
         return $answer['body'];
     }
 
-    /** A page or fragment at <dir>/<path>/index.html (the home page: <dir>/index.html), as the app looks for it */
-    private function writePage(string $dir, string $path): void
+    /**
+     * A page or fragment at <dir>/<path>/index.html (the home page: <dir>/index.html), as the app looks for it.
+     * A fragment of the web variant starts with a robots "noindex": on the website a header says it
+     * (App\Http\Middleware\NoIndex), and a file host sends no header of ours. First in the file, an HTML parser
+     * reads it as part of the head; in the page the fragment is inserted into, it shows nothing.
+     */
+    private function writePage(string $dir, string $path, bool $fragment = false): void
     {
         $folder = trim($path, '/');
-        $this->writeFile($dir.($folder === '' ? '' : '/'.$folder).'/index.html', $this->fetch($path));
+        $body = $this->fetch($path);
+        if ($fragment && Standalone::web()) {
+            $body = '<meta name="robots" content="noindex">'."\n".$body;
+        }
+        $this->writeFile($dir.($folder === '' ? '' : '/'.$folder).'/index.html', $body);
+    }
+
+    /**
+     * What a website has and the Android app does not (the web variant only):
+     *   - 404.html, the page a file host serves for an unknown address: the application's own answer to one;
+     *   - sitemap.xml, as the site answers it, on the public address;
+     *   - robots.txt, only for a site at the root of its host: the crawlers read no other one, so under a base
+     *     path (a GitHub project site) it would be a file nobody asks for;
+     *   - manifest.json, with its addresses after the base path.
+     */
+    private function writeWebFiles(string $dir): void
+    {
+        // No route answers, so no middleware sets the language: without this it would be the one of the page
+        // written just before
+        app()->setLocale(LocaleUrl::default());
+        $missing = $this->dispatch('/no-such-page-'.bin2hex(random_bytes(4)));
+        if ($missing['status'] !== 404) {
+            throw new RuntimeException("An unknown address answered {$missing['status']}, not 404.");
+        }
+        $this->writeFile("$dir/404.html", $missing['body']);
+        $this->writeFile("$dir/sitemap.xml", $this->fetch(route('sitemap', absolute: false)));
+        if (Standalone::basePath() === '') {
+            $this->writeFile("$dir/robots.txt", $this->fetch(route('robots', absolute: false)));
+        }
+        $this->writeManifest($dir);
+    }
+
+    /** public/manifest.json with every address of the site in it (start_url, scope, the icons) after the base path */
+    private function writeManifest(string $dir): void
+    {
+        $manifest = json_decode(File::get(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
+        if (! is_array($manifest)) {
+            throw new RuntimeException('public/manifest.json is not a JSON object.');
+        }
+        $rebase = fn (mixed $url) => is_string($url) && str_starts_with($url, '/') && ! str_starts_with($url, '//') ? Standalone::basePath().$url : $url;
+        foreach (['start_url', 'scope'] as $key) {
+            if (isset($manifest[$key])) {
+                $manifest[$key] = $rebase($manifest[$key]);
+            }
+        }
+        foreach ($manifest['icons'] ?? [] as $index => $icon) {
+            if (is_array($icon) && isset($icon['src'])) {
+                $manifest['icons'][$index]['src'] = $rebase($icon['src']);
+            }
+        }
+        $this->writeFile("$dir/manifest.json", json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
     }
 
     /**

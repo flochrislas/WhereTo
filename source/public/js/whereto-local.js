@@ -220,7 +220,22 @@ var whereToLocalCore = (function () {
     return candidates[Math.floor(random() * candidates.length)].id;
   }
 
+  /**
+   * A path of the address bar as a path on the site: without the base path the web variant is served under
+   * ("/WhereTo/ja/restaurants/" with "/WhereTo" gives "/ja/restaurants"), and without a final slash. A path
+   * outside the base path is left as it is, apart from the slash.
+   */
+  function withoutBase(pathname, basePath) {
+    var path = pathname;
+    if (basePath && (path === basePath || path.indexOf(basePath + "/") === 0)) {
+      path = path.substring(basePath.length);
+    }
+    path = path.replace(/\/+$/, "");
+    return path === "" ? "/" : path;
+  }
+
   return {
+    withoutBase: withoutBase,
     STATION: STATION,
     parseTags: parseTags,
     operator: operator,
@@ -251,10 +266,16 @@ var whereToLocalCore = (function () {
 
   var files = {};
 
+  /**
+   * The folder of its host the site lives under: "" in the Android app, and "/WhereTo" in the web variant of the
+   * export served at https://flochrislas.github.io/WhereTo (data-base-path on <html>, doc/18-hosting-on-github-pages.md)
+   */
+  var basePath = document.documentElement.dataset.basePath || "";
+
   /** A file of /app-data/ as text: a promise, rejected with the HTTP status as loadFragment() is */
   function dataFile(path) {
     if (!files[path]) {
-      files[path] = fetch("/app-data/" + path).then(function (response) {
+      files[path] = fetch(basePath + "/app-data/" + path).then(function (response) {
         return response.ok ? response.text() : Promise.reject(response.status);
       });
       // A failure is not kept: the next request tries again
@@ -273,15 +294,16 @@ var whereToLocalCore = (function () {
   }
 
   /**
-   * The path of a URL without its language prefix (/ja/restaurants/results gives /restaurants/results), or null for
-   * another origin
+   * The path of a URL on the site, without its language prefix (/ja/restaurants/results gives /restaurants/results),
+   * or null for another origin. In the web variant the base path and the final slash of its links go too:
+   * /WhereTo/ja/restaurants/results/ gives /restaurants/results as well.
    */
   function sitePath(url) {
     var address = new URL(url, location.href);
     if (address.origin !== location.origin) {
       return null;
     }
-    var path = address.pathname;
+    var path = core.withoutBase(address.pathname, basePath);
     var prefixes = (document.documentElement.dataset.localePrefixes || "").split(",").filter(Boolean);
     prefixes.forEach(function (prefix) {
       if (path === "/" + prefix || path.indexOf("/" + prefix + "/") === 0) {

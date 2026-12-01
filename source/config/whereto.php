@@ -16,4 +16,11 @@ return [
     */
     'standalone' => null,
 
+    /*
+    | The web variant of that mode (doc/18-hosting-on-github-pages.md): the public address of the export when it is
+    | published as a website by a file host (https://flochrislas.github.io/WhereTo), or null. Never set from .env
+    | either: "php artisan app:export-static --web=<address>" sets it, with APP_URL, while it writes the pages.
+    */
+    'web_url' => null,
+
 ];

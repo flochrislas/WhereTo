@@ -52,6 +52,22 @@ class ExportStaticCommandTest extends TestCase
         $this->assertNull(config('whereto.standalone'));
     }
 
+    public function test_a_web_address_that_is_not_one_is_refused_before_any_query(): void
+    {
+        $queries = 0;
+        DB::listen(function () use (&$queries) {
+            $queries++;
+        });
+
+        $this->artisan('app:export-static', ['dir' => $this->tmp.'/web', '--web' => 'example.github.io/WhereTo'])
+            ->expectsOutputToContain('not an http(s) address')
+            ->assertFailed();
+
+        $this->assertSame(0, $queries);
+        $this->assertNull(config('whereto.standalone'));
+        $this->assertNull(config('whereto.web_url'));
+    }
+
     public function test_a_cached_configuration_is_refused(): void
     {
         // What Application::configurationIsCached() remembers once it looked for bootstrap/cache/config.php

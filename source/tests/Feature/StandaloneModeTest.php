@@ -198,4 +198,101 @@ class StandaloneModeTest extends TestCase
         Carbon::setTestNow(Carbon::create(2026, 11, 16, 9, 0, 0, 'Asia/Tokyo'));
         $this->get('/')->assertOk()->assertDontSee('<div id="suggestion" data-suggestion-url', false);
     }
+
+    /** The web variant of the mode (doc/18-hosting-on-github-pages.md), as the export command sets it */
+    private function web(string $url = 'https://example.github.io/WhereTo'): void
+    {
+        config(['whereto.standalone' => self::DATE, 'whereto.web_url' => $url, 'app.url' => $url]);
+    }
+
+    #[DataProvider('placeTypes')]
+    public function test_the_web_variant_puts_the_base_path_and_a_final_slash_on_every_internal_url(string $plural, string $singular, string $model, string $tagModel): void
+    {
+        [$with] = $this->seedTwo($model, $tagModel);
+        $this->web();
+        foreach (['', '/ja'] as $prefix) {
+            foreach (["$prefix/", "$prefix/$plural", "$prefix/$plural/details/{$with->id}", "$prefix/$singular/details/{$with->id}", "$prefix/$plural/results?orderBy=ratings", '/no-such-page'] as $path) {
+                $response = $this->get($path);
+                $html = (string) $response->getContent();
+                $this->assertSame($path === '/no-such-page' ? 404 : 200, $response->getStatusCode(), $path);
+                // Still no scheme nor host in what the page loads or follows, but for "Copy URL" (checked below)
+                $this->assertSame([], $this->internalAbsoluteUrls((string) preg_replace('/copyStringToClipboard\([^)]*\)/', '', $html)), $path);
+                // Every address of the site starts with the base path: one that did not would leave the site
+                preg_match_all('/\s(href|src|data-[\w-]+-url|data-twin-base)="(\/[^"]*)"/', $html, $matches, PREG_SET_ORDER);
+                foreach ($matches as [, $attribute, $value]) {
+                    $this->assertStringStartsWith('/WhereTo/', $value, "$path: $attribute");
+                }
+                preg_match_all("/showDetails\\(event, '([^']*)'/", $html, $matches);
+                foreach ($matches[1] as $value) {
+                    $this->assertStringStartsWith('/WhereTo/', $value, "$path: showDetails");
+                }
+            }
+        }
+        $this->get("/ja/$plural")->assertOk()
+            ->assertSee('data-standalone="'.self::DATE.'"', false)
+            ->assertSee('data-base-path="/WhereTo"', false)
+            ->assertSee('data-results-url="/WhereTo/ja/'.$plural.'/results/"', false)
+            ->assertSee('data-details-url="/WhereTo/ja/'.$plural.'/details/PLACE_ID/"', false)
+            ->assertSee('data-twin-base="/WhereTo/'.$plural.'/"', false)
+            ->assertSee('href="/WhereTo/ja/'.$singular.'/details/'.$with->id.'/"', false)
+            ->assertSee('<a class="title" href="/WhereTo/ja/">', false)
+            ->assertSee('<link href="/WhereTo/css/style.css?v=', false)
+            ->assertSee('<use href="/WhereTo/icons/tags.svg?v=', false)
+            ->assertSeeInOrder(['<script src="/WhereTo/js/whereto-local.js?v=', '<script src="/WhereTo/js/whereto.js?v='], false)
+            // A website again: the manifest is back; still no CSRF token
+            ->assertSee('<link rel="manifest" href="/WhereTo/manifest.json">', false)
+            ->assertDontSee('csrf-token', false)
+            // For the search engines: the public address, the way the host serves the page
+            ->assertSee('<link rel="canonical" href="https://example.github.io/WhereTo/ja/'.$plural.'/">', false)
+            ->assertSee('<meta property="og:url" content="https://example.github.io/WhereTo/ja/'.$plural.'/">', false)
+            ->assertSee('<meta property="og:image" content="https://example.github.io/WhereTo/icons/icon-512.png">', false);
+        $this->get('/')->assertOk()
+            ->assertSee('<link rel="canonical" href="https://example.github.io/WhereTo/">', false)
+            ->assertSee('data-suggestion-url="/WhereTo/suggestions/"', false);
+    }
+
+    #[DataProvider('placeTypes')]
+    public function test_the_web_variant_has_copy_url_with_the_public_address(string $plural, string $singular, string $model, string $tagModel): void
+    {
+        [$with] = $this->seedTwo($model, $tagModel);
+        $this->web();
+        $this->get("/$plural/details/{$with->id}")->assertOk()
+            ->assertSee('Copy URL')
+            ->assertSee("copyStringToClipboard('https://example.github.io/WhereTo/$singular/details/{$with->id}/')", false);
+        $this->get("/ja/$plural/details/{$with->id}")->assertOk()
+            ->assertSee("copyStringToClipboard('https://example.github.io/WhereTo/ja/$singular/details/{$with->id}/')", false);
+    }
+
+    public function test_the_web_variant_at_the_root_of_a_host_has_an_empty_base_path(): void
+    {
+        $this->web('https://whereto.example');
+        $this->get('/ja/restaurants')->assertOk()
+            ->assertSee('data-base-path=""', false)
+            ->assertSee('data-results-url="/ja/restaurants/results/"', false)
+            ->assertSee('<link href="/css/style.css?v=', false)
+            ->assertSee('<link rel="canonical" href="https://whereto.example/ja/restaurants/">', false);
+    }
+
+    public function test_the_web_address_alone_changes_nothing_on_the_website(): void
+    {
+        // The address without the export date: not an export, so the website's own URLs
+        config(['whereto.web_url' => 'https://example.github.io/WhereTo']);
+        $this->get('/restaurants')->assertOk()
+            ->assertDontSee('data-base-path', false)
+            ->assertDontSee('/WhereTo/', false)
+            ->assertSee('data-results-url="'.route('restaurants.results').'"', false);
+    }
+
+    public function test_an_unknown_address_gets_the_not_found_page_of_the_site(): void
+    {
+        $this->get('/no-such-page')->assertNotFound()
+            ->assertSee('This page does not exist.')
+            ->assertSee('<meta name="robots" content="noindex">', false)
+            // Shown at any unknown address: it names none as the page's own
+            ->assertDontSee('rel="canonical"', false)
+            ->assertDontSee('og:url', false)
+            ->assertSee('href="'.route('home').'"', false);
+        // The other pages keep theirs
+        $this->get('/')->assertOk()->assertSee('rel="canonical"', false)->assertSee('og:url', false);
+    }
 }
