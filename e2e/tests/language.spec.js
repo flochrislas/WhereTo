@@ -72,9 +72,19 @@ test.describe('Languages', () => {
     await page.locator('#tags').getByRole('button', { name: 'noodles', exact: true }).click();
     await page.locator('.opButton[data-op="OR"]').click();
     await showResults(page);
-    await page.locator('.sortButton[data-order-by="cost"]').click();
+    // The count is the same in every order, so it does not say when the list by cost has replaced the previous
+    // one: wait for the answer to the request by cost, then for rows whose prices never decrease. Reading the
+    // first name before that could name a row that the new list then replaces.
+    await Promise.all([
+      page.waitForResponse(response => /\/restaurants\/results\?.*orderBy=cost/.test(response.url()) && response.ok()),
+      page.locator('.sortButton[data-order-by="cost"]').click(),
+    ]);
     await expect(page.locator('#results .resultsCount')).not.toHaveText(`${total} results`);
     const count = await waitForResults(page);
+    await expect.poll(async () => {
+      const prices = (await page.locator('#results .resultRow .fourDigits').allTextContents()).map(Number).filter(p => !Number.isNaN(p));
+      return prices.length > 1 && prices.every((p, i) => i === 0 || p >= prices[i - 1]);
+    }).toBe(true);
     const first = page.locator('#results a.resultCell').first();
     const name = (await first.locator('.rowName').textContent()).trim();
     await first.click();
