@@ -243,3 +243,20 @@ test('the suggestion picks among the 35 nearest of the first 100 only', () => {
   // The 100 best are 120..21; the 35 nearest of them are 21..55
   assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: 35 }, (_, i) => 21 + i));
 });
+
+test('withoutBase: the path on the site, without the base path and the final slash of the web variant', () => {
+  // The Android app: no base path, and its links have no final slash
+  assert.equal(core.withoutBase('/ja/restaurants/results', ''), '/ja/restaurants/results');
+  assert.equal(core.withoutBase('/', ''), '/');
+  // The web variant under a folder of its host
+  assert.equal(core.withoutBase('/WhereTo/ja/restaurants/results/', '/WhereTo'), '/ja/restaurants/results');
+  assert.equal(core.withoutBase('/WhereTo/suggestions/', '/WhereTo'), '/suggestions');
+  assert.equal(core.withoutBase('/WhereTo/', '/WhereTo'), '/');
+  assert.equal(core.withoutBase('/WhereTo', '/WhereTo'), '/');
+  // The web variant at the root of a host: only the slash goes
+  assert.equal(core.withoutBase('/restaurants/results/', ''), '/restaurants/results');
+  // A folder that only starts like the base path is not under it; a request written without the base path
+  // (the parity tests) is read as it is
+  assert.equal(core.withoutBase('/WhereToGo/restaurants', '/WhereTo'), '/WhereToGo/restaurants');
+  assert.equal(core.withoutBase('/restaurants/results', '/WhereTo'), '/restaurants/results');
+});

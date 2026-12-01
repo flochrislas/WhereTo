@@ -8,10 +8,13 @@
   },
   "scripts": {
     "export": "node export.mjs",
+    "export:web": "node export.mjs --web",
     "preview": "node preview.mjs 8030",
+    "preview:web": "node preview.mjs 8031 web/export",
     "test": "node --test test/*.test.mjs && npm run test:browser",
     "test:node": "node --test test/*.test.mjs",
     "test:browser": "cd ../../e2e && STANDALONE_DIR=../tools/android-app/export npx playwright test tests/standalone.spec.js --project=phone --project=desktop",
+    "test:web": "node --test test/*.test.mjs && cd ../../e2e && STANDALONE_DIR=../tools/android-app/web/export npx playwright test tests/standalone.spec.js --project=phone --project=desktop",
     "apk": "./build-apk.sh",
     "install-apk": "./install-apk.sh",
     "build": "npm run export && npm test && npm run apk"

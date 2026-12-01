@@ -63,15 +63,35 @@ final class LocaleUrl
     /**
      * The URL of a route in the language of the page (or the given one): route('restaurants.main') for the visitor's
      * language, e.g. LocaleUrl::route('restaurants.details', $place->id) gives /ja/restaurants/details/12 on a Japanese page.
-     * Absolute by default on the website (with the scheme and host of the request), root-relative by default in the
-     * stand-alone mode of the Android app (App\Support\Standalone), whose files must work at any origin.
+     * Absolute by default on the website (with the scheme and host of the request). In the stand-alone mode
+     * (App\Support\Standalone), whose files must work at any origin, the default is a link without scheme nor host:
+     * /ja/restaurants in the Android app, /WhereTo/ja/restaurants/ in the web variant (Standalone::link()).
+     * $absolute false is always the plain path on the site, /ja/restaurants: what the routes answer to.
      *
      * @param  mixed  $parameters  the route parameters, as for route()
      * @param  bool|null  $absolute  null: the default of the mode, as above
      */
     public static function route(string $name, mixed $parameters = [], ?bool $absolute = null, ?string $locale = null): string
     {
-        return route(self::routeName($name, $locale), $parameters, $absolute ?? ! Standalone::active());
+        if ($absolute === null && Standalone::active()) {
+            return Standalone::link(route(self::routeName($name, $locale), $parameters, false));
+        }
+
+        return route(self::routeName($name, $locale), $parameters, $absolute ?? true);
+    }
+
+    /**
+     * The address of a page to give away ("Copy URL"): with its scheme and host. On the website the ones of the
+     * request, as route(); in the web variant of the export the public address (PublicUrl), since its pages are
+     * rendered without a visitor's request.
+     *
+     * @param  mixed  $parameters  the route parameters, as for route()
+     */
+    public static function share(string $name, mixed $parameters = []): string
+    {
+        return Standalone::active()
+            ? PublicUrl::to(self::route($name, $parameters, false))
+            : self::route($name, $parameters, true);
     }
 
     /**

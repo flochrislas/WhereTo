@@ -9,6 +9,13 @@ use Illuminate\Support\Facades\DB;
 class BarsTableSeeder extends Seeder
 {
     /**
+     * The highest id ever given to a place of this seeder. A new place takes the next number and raises this
+     * one; removing a place never lowers it, so the address of a removed place is not given to another
+     * (doc/03-data-model.md, "Seeders"). Kept up to date by the seeder editor (tools/freshness).
+     */
+    public const HIGHEST_ID_GIVEN = 15;
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -18,6 +25,7 @@ class BarsTableSeeder extends Seeder
         DB::table('bars')->delete();
 
         $bar = Bar::create([
+            'id' => 1,
             'name' => 'Tatsu Ichi',
             'name_ja' => 'タスイチ',
             'business_status' => 'OPERATIONAL',
@@ -39,6 +47,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.660987, 139.697056');
 
         $bar = Bar::create([
+            'id' => 2,
             'name' => 'Coins bar',
             'name_ja' => 'コインズ バー',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -61,6 +70,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.662074, 139.697344');
 
         $bar = Bar::create([
+            'id' => 3,
             'name' => 'Hub',
             'name_ja' => 'ハブ',
             'business_status' => 'OPERATIONAL',
@@ -83,6 +93,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.658931, 139.697853');
 
         $bar = Bar::create([
+            'id' => 4,
             'name' => 'Hub',
             'name_ja' => 'ハブ',
             'business_status' => 'OPERATIONAL',
@@ -105,6 +116,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.659906, 139.699935');
 
         $bar = Bar::create([
+            'id' => 5,
             'name' => 'Hub',
             'name_ja' => 'ハブ',
             'business_status' => 'OPERATIONAL',
@@ -127,6 +139,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.662435, 139.698766');
 
         $bar = Bar::create([
+            'id' => 6,
             'name' => 'Hub',
             'name_ja' => 'ハブ',
             'business_status' => 'OPERATIONAL',
@@ -149,6 +162,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.660660, 139.698791');
 
         $bar = Bar::create([
+            'id' => 7,
             'name' => 'Hobgoblin',
             'name_ja' => 'ホブゴブリン',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -170,6 +184,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.658331, 139.699608');
 
         $bar = Bar::create([
+            'id' => 8,
             'name' => 'The Dubliners',
             'name_ja' => 'ダブリナーズ カフェ＆パブ',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -191,6 +206,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.659216, 139.697948');
 
         $bar = Bar::create([
+            'id' => 9,
             'name' => 'Pres',
             'name_ja' => 'プレス',
             'business_status' => 'OPERATIONAL',
@@ -212,6 +228,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.660836, 139.697885');
 
         $bar = Bar::create([
+            'id' => 10,
             'name' => 'Start bar',
             'name_ja' => 'スタートバー',
             'business_status' => 'OPERATIONAL',
@@ -234,6 +251,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.656169, 139.701352');
 
         $bar = Bar::create([
+            'id' => 11,
             'name' => 'The Wine',
             'name_ja' => 'The Wine',
             'business_status' => 'OPERATIONAL',
@@ -256,6 +274,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.656348, 139.700879');
 
         $bar = Bar::create([
+            'id' => 12,
             'name' => 'Rock no cocoro',
             'name_ja' => 'ロックのこころ',
             'business_status' => 'OPERATIONAL',
@@ -278,6 +297,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.662463, 139.696944');
 
         $bar = Bar::create([
+            'id' => 13,
             'name' => 'JBS',
             'name_ja' => 'ジェイビーエス',
             'business_status' => 'OPERATIONAL',
@@ -300,6 +320,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.657019, 139.696739');
 
         $bar = Bar::create([
+            'id' => 14,
             'name' => 'Tokyo Wine Club Raku',
             'name_ja' => '東京ワイン倶楽部 楽',
             'business_status' => 'OPERATIONAL',
@@ -322,6 +343,7 @@ class BarsTableSeeder extends Seeder
         $bar->fillCoordinatesFromString('35.657538, 139.697765');
 
         $bar = Bar::create([
+            'id' => 15,
             'name' => 'Tavern Bach',
             'name_ja' => 'バッハ',
             'business_status' => 'CLOSED_PERMANENTLY',

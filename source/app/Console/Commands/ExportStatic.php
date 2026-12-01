@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\File;
 use Throwable;
 
 /**
- * Exports the site as files for the stand-alone Android app (doc/16-standalone-apk-plan.md), from a database
+ * Exports the site as files for the stand-alone Android app (doc/16-standalone-apk-plan.md), or with --web for a
+ * host that only serves files such as GitHub Pages (doc/18-hosting-on-github-pages.md), from a database
  * rebuilt for it: the export connection (database whereto_export), migrated and seeded from scratch, never the
  * dev database. tools/android-app/export.mjs runs it in the dev container.
  *
@@ -21,9 +22,10 @@ class ExportStatic extends Command
 {
     protected $signature = 'app:export-static
                             {dir : The directory to write the export into; it must not exist or be empty}
-                            {--seeder= : The root seeder class, instead of Database\Seeders\DatabaseSeeder}';
+                            {--seeder= : The root seeder class, instead of Database\Seeders\DatabaseSeeder}
+                            {--web= : The web variant: the public address the files will be served at, e.g. https://flochrislas.github.io/WhereTo (doc/18-hosting-on-github-pages.md)}';
 
-    protected $description = 'Rebuild the export database from the seeders and write the site as files for the stand-alone Android app';
+    protected $description = 'Rebuild the export database from the seeders and write the site as files, for the stand-alone Android app or (--web) for a file host';
 
     public function handle(StaticExporter $exporter): int
     {
@@ -35,8 +37,17 @@ class ExportStatic extends Command
             return self::FAILURE;
         }
 
+        // The public address of the web variant, when asked for: checked before any database is involved too
+        $webUrl = $this->option('web');
+        $webUrl = is_string($webUrl) && $webUrl !== '' ? $webUrl : null;
+        if ($webUrl !== null && ($refusal = StaticExporter::refuseWebUrl($webUrl)) !== null) {
+            $this->components->error('--web: '.$refusal);
+
+            return self::FAILURE;
+        }
+
         // 2. The array cache and session, and the stand-alone mode of the views
-        StaticExporter::prepare(now()->toIso8601String());
+        StaticExporter::prepare(now()->toIso8601String(), $webUrl);
 
         // 3. The guard, on the connection that is rebuilt next
         try {

@@ -3,6 +3,7 @@
 // The seeders are PHP, but regular enough to be read line by line: each place is a block
 //
 //     $resto = Restaurant::create([
+//         'id' => 1,                   (the number of the place in its addresses: see "The id of a place")
 //         'name' => 'Hakata Furyu',
 //         'key' => value,              (one key per line: a quoted string, a number, true/false/null)
 //     ]);
@@ -160,6 +161,11 @@ function parseBlocks(lines, label) {
                 if (nameJa !== undefined && nameJa !== null && (typeof nameJa !== 'string' || nameJa.trim() === '')) {
                     fail(block.keyLines.name_ja, `name_ja must be a non-empty string for the place '${block.values.name}'`);
                 }
+                // The id is the number in the addresses of the place: a whole number from 1.
+                const id = block.values.id;
+                if (id !== undefined && !(Number.isInteger(id) && id >= 1)) {
+                    fail(block.keyLines.id, `the id of the place '${block.values.name}' must be a whole number from 1`);
+                }
                 block.end = index;
                 blocks.push(block);
                 last = block;
@@ -209,11 +215,63 @@ function parseBlocks(lines, label) {
     if (createCount !== blocks.length) {
         throw new Error(`${label}: ${createCount} ::create( found but ${blocks.length} blocks read; a create is not in the expected shape`);
     }
+    const ids = new Map(); // id -> the block that carries it
     for (const b of blocks) {
         if (typeof b.values.name !== 'string') fail(b.start, 'this block has no name');
         if (b.lat === undefined) fail(b.start, `the place '${b.values.name}' has no coordinates (fillCoordinatesFromString)`);
+        const id = b.values.id;
+        if (id === undefined) continue;
+        if (ids.has(id)) fail(b.keyLines.id, `the id ${id} of the place '${b.values.name}' is already the id of '${ids.get(id).values.name}' (line ${ids.get(id).start + 1})`);
+        ids.set(id, b);
     }
+    // All the places carry an id, or none does (a seeder numbered by the database, as the test fixtures):
+    // a place without one would take whatever number the database has next, maybe the number of another.
+    const without = blocks.find((b) => b.values.id === undefined);
+    if (ids.size && without) fail(without.start, `the place '${without.values.name}' has no id, while the other places of the seeder have one`);
+    checkHighestId(lines, blocks, label);
     return blocks;
+}
+
+// ---- The id of a place ----
+//
+// 'id' => 12 is the number the database gives the place, and so the number in its addresses
+// (/restaurant/details/12): written in the seeder, it stays the same when the database is rebuilt, whatever
+// is added or removed around the place. It is never edited. (The `id` of a full place, below, is another
+// thing: the handle of the editor's page.)
+//
+// A number is never given twice, even after its place was removed: the address of the removed place would
+// show the new one. The ids present cannot tell that (remove the place with the highest number, and the
+// number looks free), so the seeder keeps the record itself, a constant of its class:
+//
+//     public const HIGHEST_ID_GIVEN = 238;
+//
+// A new place takes the number after it and raises it; a removal leaves it alone.
+const HIGHEST_RE = /^(\s*)public const HIGHEST_ID_GIVEN = (\d+);$/;
+
+// The record of a seeder: { line, indent, value }, or null when it has none (the test fixtures).
+function highestIdGiven(lines, label) {
+    const found = lines.flatMap((line, index) => {
+        const m = line.match(HIGHEST_RE);
+        return m ? [{ line: index, indent: m[1], value: Number(m[2]) }] : [];
+    });
+    if (found.length > 1) throw new Error(`${label}, line ${found[1].line + 1}: HIGHEST_ID_GIVEN is written twice`);
+    // Written another way (a comment, another visibility), the record would be missed, and a number given again.
+    const other = lines.findIndex((line, index) => line.includes('HIGHEST_ID_GIVEN =') && index !== found[0]?.line && !/^\s*(\/\/|\*|\/\*)/.test(line));
+    if (other !== -1) throw new Error(`${label}, line ${other + 1}: HIGHEST_ID_GIVEN is not written as expected (public const HIGHEST_ID_GIVEN = 12;)`);
+    return found[0] ?? null;
+}
+
+// Checks the ids of the blocks against the record: no id above it (a place added by hand must raise it),
+// and no numbered seeder without it.
+function checkHighestId(lines, blocks, label) {
+    const record = highestIdGiven(lines, label);
+    const highest = blocks.reduce((max, b) => ((b.values.id ?? 0) > (max?.values.id ?? 0) ? b : max), null);
+    if (!highest) return record;
+    if (!record) throw new Error(`${label}: the places have ids but the seeder has no HIGHEST_ID_GIVEN constant, the record that keeps a removed place's id from being given again`);
+    if (highest.values.id > record.value) {
+        throw new Error(`${label}, line ${highest.keyLines.id + 1}: the id ${highest.values.id} of the place '${highest.values.name}' is above HIGHEST_ID_GIVEN (${record.value}, line ${record.line + 1}): raise the constant to ${highest.values.id}`);
+    }
+    return record;
 }
 
 // The public shape of a place.
@@ -402,6 +460,8 @@ export function checkPlaceEdit(edit) {
     for (const [key, value] of Object.entries(fields ?? {})) {
         // A word, and not a name every object already has (constructor, toString...), which `in` would find.
         if (!/^\w+$/.test(key) || key in {}) throw new Error(`unexpected key '${key}'`);
+        // The number in the addresses of the place: a change would break every link to it.
+        if (key === 'id') throw new Error('the id of a place is the number in its addresses: it is not edited');
         if (!['string', 'number', 'boolean'].includes(typeof value) && value !== null) throw new Error(`unexpected value for '${key}'`);
         if (typeof value === 'number' && !Number.isFinite(value)) throw new Error(`'${key}' must be a finite number`);
         // Newlines are fine (a description spans lines); other control characters are not.
@@ -609,7 +669,8 @@ export function checkNewPlace(place) {
 }
 
 // Adds a place after the last one of the seeder, written like it (variable, model, indentation):
-// name first, then name_ja, business_status and google_place_id when they have a value (null: no
+// its id first when the places of the seeder have one (the number after HIGHEST_ID_GIVEN, which is raised
+// to it: see "The id of a place"), then the name, name_ja, business_status and google_place_id when they have a value (null: no
 // line, as for an edit), then the other keys in the order given.
 function addLines(lines, kind, place) {
     checkNewPlace(place);
@@ -624,9 +685,12 @@ function addLines(lines, kind, place) {
     const keys = [...first.filter((k) => Object.hasOwn(fields, k) && fields[k] !== null), ...Object.keys(fields).filter((k) => !first.includes(k))];
     const clean = tags.map((t) => t.trim()).filter(Boolean);
     const own = model.lineIndent;
+    const record = checkHighestId(lines, blocks, kind);
+    const id = record ? record.value + 1 : null;
     const written = [
         '',
         `${own}$${model.variable} = ${model.model}::create([`,
+        ...(id === null ? [] : [`${model.indent}'id' => ${id},`]),
         ...keys.flatMap((key) => `${model.indent}'${key}' => ${phpValue(fields[key])},`.split('\n')),
         `${own}]);`,
         ...(clean.length ? [`${own}$${model.variable}->attachTags([${clean.map(phpString).join(', ')}]);`] : []),
@@ -637,6 +701,9 @@ function addLines(lines, kind, place) {
     const exit = tokens.find((t) => t.index < start.index && stopsMethod(t, method));
     if (exit) throw new Error(`${kind}: the method of the places can stop before its end (${exit.text}, line ${exit.line + 1}), which decides whether a new place is seeded: add it in the seeder`);
     lines.splice(last + 1, 0, ...written);
+    // After the splice: the record is above the places, its line has not moved
+    if (record) lines[record.line] = `${record.indent}public const HIGHEST_ID_GIVEN = ${id};`;
+    return id;
 }
 
 // Removes the place at `index`: its block and the calls that follow it. The comments above it stay
@@ -667,12 +734,14 @@ function assertReadsBack(filePath, kind, after, expected) {
 // Prepares a new place, in memory: writes its block after the last one, reads the text back and checks
 // that every place is as it was and that the new one has the values given. Nothing is written.
 // Returns { filePath, before, after, changed, index }: index is the position of the new place.
+// The id of the new place is the number after HIGHEST_ID_GIVEN, the record of the seeder, raised with it:
+// never the number of a removed place.
 export function planPlaceAdd(filePath, kind, place, before = readFileSync(filePath, 'utf8')) {
     const { lines, eol } = splitLines(before);
-    addLines(lines, kind, place);
+    const id = addLines(lines, kind, place);
     const after = lines.join(eol);
     const placesBefore = parseSeederFull(before, kind);
-    const values = Object.fromEntries(Object.entries(place.fields).filter(([key, value]) => !(key in KNOWN_KEYS && value === null)));
+    const values = { ...(id === null ? {} : { id }), ...Object.fromEntries(Object.entries(place.fields).filter(([key, value]) => !(key in KNOWN_KEYS && value === null))) };
     const tags = (place.tags ?? []).map((t) => t.trim()).filter(Boolean);
     const added = { name: values.name, lat: place.lat, lon: place.lon, tags: tags.length ? tags : null, values };
     assertReadsBack(filePath, kind, after, [...placesBefore.map(comparable), added]);

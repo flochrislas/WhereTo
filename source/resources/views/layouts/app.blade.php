@@ -3,7 +3,10 @@
      with them, so the worker pre-caches the exact URLs the page uses (and a new version means a new worker).
      data-locale-prefixes: the languages under a prefix ("ja"), so the worker also pre-caches /ja/restaurants...
      data-standalone: the date of the export, only in the pages of the stand-alone Android app (App\Support\Standalone) -->
-<html lang="{{ app()->getLocale() }}" @if (\App\Support\Standalone::active()) data-standalone="{{ \App\Support\Standalone::exportDate() }}" @endif data-css-version="{{ filemtime(public_path('css/style.css')) }}" data-js-version="{{ filemtime(public_path('js/whereto.js')) }}" data-icons-version="{{ filemtime(public_path('icons/tags.svg')) }}" data-locale-prefixes="{{ implode(',', \App\Support\LocaleUrl::prefixed()) }}">
+{{-- Only in the web variant of that export, one more attribute: the folder of its host the site lives under, the
+     base path ("/WhereTo", or "" at the root of a host). The script of the export finds its data and reads the
+     addresses with it. (A Blade comment: the pages of the website must not name it.) --}}
+<html lang="{{ app()->getLocale() }}" @if (\App\Support\Standalone::active()) data-standalone="{{ \App\Support\Standalone::exportDate() }}" @endif @if (\App\Support\Standalone::web()) data-base-path="{{ \App\Support\Standalone::basePath() }}" @endif data-css-version="{{ filemtime(public_path('css/style.css')) }}" data-js-version="{{ filemtime(public_path('js/whereto.js')) }}" data-icons-version="{{ filemtime(public_path('icons/tags.svg')) }}" data-locale-prefixes="{{ implode(',', \App\Support\LocaleUrl::prefixed()) }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -29,11 +32,12 @@
         })();
     </script>
     {{-- The stand-alone app (App\Support\Standalone) is already an app, and its files are the same for every user:
-         no manifest, and no CSRF token (a new value per session, which no script reads) --}}
-    @unless (\App\Support\Standalone::active())
+         no manifest, and no CSRF token (a new value per session, which no script reads). Its web variant is a
+         website again: it has the manifest, rewritten for its base path by the export --}}
+    @if (! \App\Support\Standalone::active() || \App\Support\Standalone::web())
     <!-- Progressive Web App: the manifest describes the app for "Add to home screen" (name, icons, colours) -->
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
-    @endunless
+    <link rel="manifest" href="{{ \App\Support\Standalone::asset('manifest.json') }}">
+    @endif
     <!-- Icons: browser tab, and the one iOS uses on the home screen. Standalone::asset(): asset() on the website,
          a root-relative path in the stand-alone app -->
     <link rel="icon" href="{{ \App\Support\Standalone::asset('favicon.ico') }}" sizes="32x32">
@@ -48,15 +52,21 @@
     <meta name="description" content="@yield('description')">
     <!-- The one URL of this page for the search engines (APP_URL + path, no query string): the same place is
          also served as a fragment, this says which one is the page -->
-    {{-- The canonical page is the one on APP_URL, whatever hostname this request used --}}
+    {{-- The canonical page is the one on APP_URL, whatever hostname this request used. Not on a page that has no
+         address of its own (the 'noAddress' section of the not-found page): it is shown at any unknown address --}}
+    @sectionMissing('noAddress')
     <link rel="canonical" href="{{ \App\Support\PublicUrl::to(request()->path()) }}">
+    @endif
     <!-- Open Graph and Twitter cards: what a link to this page shows when shared (Slack, LINE, Facebook, X...) -->
     <meta property="og:site_name" content="{{ config('app.name') }}">
     <meta property="og:type" content="website">
+    @sectionMissing('noAddress')
     <meta property="og:url" content="{{ \App\Support\PublicUrl::to(request()->path()) }}">
+    @endif
     <meta property="og:title" content="@yield('title')">
     <meta property="og:description" content="@yield('description')">
-    <meta property="og:image" content="{{ asset('icons/icon-512.png') }}">
+    {{-- An absolute address: on the public address in the web variant of the export, which has no request to take a host from --}}
+    <meta property="og:image" content="{{ \App\Support\Standalone::web() ? \App\Support\PublicUrl::to('icons/icon-512.png') : asset('icons/icon-512.png') }}">
     {{-- The language of this page in the Open Graph form (ja_JP), and the other languages of the site --}}
     <meta property="og:locale" content="{{ \App\Support\LocaleUrl::ogLocale(app()->getLocale()) }}">
     @foreach (\App\Support\LocaleUrl::locales() as $locale)
@@ -108,7 +118,7 @@
     {{-- The stand-alone app computes the results and the suggestion in the page: whereto-local.js, before whereto.js
          (deferred scripts run in their order), so that whereto.js finds window.whereToLocal when it starts --}}
     @if (\App\Support\Standalone::active())
-    <script src="/js/whereto-local.js?v={{ filemtime(public_path('js/whereto-local.js')) }}" defer></script>
+    <script src="{{ \App\Support\Standalone::asset('js/whereto-local.js') }}?v={{ filemtime(public_path('js/whereto-local.js')) }}" defer></script>
     @endif
     <script src="{{ \App\Support\Standalone::asset('js/whereto.js') }}?v={{ filemtime(public_path('js/whereto.js')) }}" defer></script>
 </head>

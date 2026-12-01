@@ -12,6 +12,13 @@ use Illuminate\Support\Facades\DB;
 class StoresTableSeeder extends Seeder
 {
     /**
+     * The highest id ever given to a place of this seeder. A new place takes the next number and raises this
+     * one; removing a place never lowers it, so the address of a removed place is not given to another
+     * (doc/03-data-model.md, "Seeders"). Kept up to date by the seeder editor (tools/freshness).
+     */
+    public const HIGHEST_ID_GIVEN = 48;
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -24,6 +31,7 @@ class StoresTableSeeder extends Seeder
         // Fill
 
         $store = Store::create([
+            'id' => 1,
             'name' => 'Yamada Denki LABI',
             'name_ja' => 'LABI渋谷',
             'business_status' => 'OPERATIONAL',
@@ -39,6 +47,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658545, 139.698468');
 
         $store = Store::create([
+            'id' => 2,
             'name' => 'Asics Flagship',
             'name_ja' => 'アシックス原宿フラッグシップ',
             'business_status' => 'OPERATIONAL',
@@ -54,6 +63,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.670367, 139.706605');
 
         $store = Store::create([
+            'id' => 3,
             'name' => 'Shibuya109',
             'name_ja' => 'シブヤイチマルキュー',
             'business_status' => 'OPERATIONAL',
@@ -70,6 +80,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659551, 139.698904');
 
         $store = Store::create([
+            'id' => 4,
             'name' => 'Magnet by Shibuya109',
             'name_ja' => 'マグネット バイ シブヤ109',
             'business_status' => 'OPERATIONAL',
@@ -86,6 +97,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659702, 139.700843');
 
         $store = Store::create([
+            'id' => 5,
             'name' => 'Asics Tiger',
             'name_ja' => 'アシックスタイガー',
             'business_status' => 'REPLACED',
@@ -101,6 +113,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661466, 139.700333');
 
         $store = Store::create([
+            'id' => 6,
             'name' => 'Onitsuka Tiger',
             'name_ja' => 'オニツカタイガー',
             'business_status' => 'OPERATIONAL',
@@ -117,6 +130,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661390, 139.700407');
 
         $store = Store::create([
+            'id' => 7,
             'name' => 'Adidas',
             'name_ja' => 'アディダス',
             'business_status' => 'OPERATIONAL',
@@ -132,6 +146,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659762, 139.699253');
 
         $store = Store::create([
+            'id' => 8,
             'name' => 'Under Armor',
             'name_ja' => 'アンダーアーマー',
             'business_status' => 'RELOCATED',
@@ -147,6 +162,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659352, 139.699383');
 
         $store = Store::create([
+            'id' => 9,
             'name' => 'ABC Mart',
             'name_ja' => 'ABCマート',
             'business_status' => 'OPERATIONAL',
@@ -163,6 +179,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660326, 139.698601');
 
         $store = Store::create([
+            'id' => 10,
             'name' => 'Asics Walking',
             'name_ja' => 'アシックスウォーキング',
             'business_status' => 'OPERATIONAL',
@@ -179,6 +196,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660130, 139.705131');
 
         $store = Store::create([
+            'id' => 11,
             'name' => 'Glitter',
             'name_ja' => 'グリッター',
             'business_status' => 'REPLACED',
@@ -194,6 +212,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660181, 139.705350');
 
         $store = Store::create([
+            'id' => 12,
             'name' => 'Western Arms',
             'name_ja' => 'ウエスタン・アームズ',
             'business_status' => 'OPERATIONAL',
@@ -210,6 +229,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660206, 139.705450');
 
         $store = Store::create([
+            'id' => 13,
             'name' => 'Tokyu',
             'name_ja' => '東急百貨店東横店',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -225,6 +245,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658762, 139.700833');
 
         $store = Store::create([
+            'id' => 14,
             'name' => 'Yamaya',
             'name_ja' => 'やまや',
             'business_status' => 'OPERATIONAL',
@@ -240,6 +261,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.657499, 139.695740');
 
         $store = Store::create([
+            'id' => 15,
             'name' => 'B&D',
             'name_ja' => 'ビーアンドディー',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -255,6 +277,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658336, 139.703584');
 
         $store = Store::create([
+            'id' => 16,
             'name' => 'Daiso',
             'name_ja' => 'ダイソー',
             'business_status' => 'OPERATIONAL',
@@ -271,6 +294,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661462, 139.697177');
 
         $store = Store::create([
+            'id' => 17,
             'name' => 'Can Do',
             'name_ja' => 'キャンドゥ',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -286,6 +310,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661770, 139.697603');
 
         $store = Store::create([
+            'id' => 18,
             'name' => 'Tokyu Hands',
             'name_ja' => '東急ハンズ',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -331,6 +356,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662000, 139.697741');
 
         $store = Store::create([
+            'id' => 19,
             'name' => 'Janpara',
             'name_ja' => 'じゃんぱら',
             'business_status' => 'OPERATIONAL',
@@ -347,6 +373,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658948, 139.697916');
 
         $store = Store::create([
+            'id' => 20,
             'name' => 'Janpara',
             'name_ja' => 'じゃんぱら',
             'business_status' => 'OPERATIONAL',
@@ -363,6 +390,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661688, 139.697853');
 
         $store = Store::create([
+            'id' => 21,
             'name' => 'Mark City',
             'name_ja' => '渋谷マークシティ',
             'business_status' => 'OPERATIONAL',
@@ -389,6 +417,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658766, 139.699672');
 
         $store = Store::create([
+            'id' => 22,
             'name' => 'Seibu',
             'name_ja' => '西武渋谷店',
             'business_status' => 'OPERATIONAL',
@@ -428,6 +457,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660118, 139.700556');
 
         $store = Store::create([
+            'id' => 23,
             'name' => 'Hikarie ShinQs',
             'name_ja' => '渋谷ヒカリエ ShinQs',
             'business_status' => 'OPERATIONAL',
@@ -457,6 +487,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658929, 139.703265');
 
         $store = Store::create([
+            'id' => 24,
             'name' => 'Tokyu Honten',
             'name_ja' => '東急百貨店本店',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -472,6 +503,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660640, 139.696345');
 
         $store = Store::create([
+            'id' => 25,
             'name' => 'Lighthouse Records',
             'name_ja' => 'ライトハウスレコーズ',
             'business_status' => 'RELOCATED',
@@ -487,6 +519,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658782, 139.698320');
 
         $store = Store::create([
+            'id' => 26,
             'name' => 'HMV Record Shop',
             'name_ja' => 'HMVレコードショップ',
             'business_status' => 'OPERATIONAL',
@@ -503,6 +536,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662127, 139.697295');
 
         $store = Store::create([
+            'id' => 27,
             'name' => 'Face Records',
             'name_ja' => 'フェイスレコード',
             'business_status' => 'OPERATIONAL',
@@ -519,6 +553,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662674, 139.697147');
 
         $store = Store::create([
+            'id' => 28,
             'name' => 'Next Records',
             'name_ja' => 'ネクストレコード',
             'business_status' => 'OPERATIONAL',
@@ -535,6 +570,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662570, 139.697193');
 
         $store = Store::create([
+            'id' => 29,
             'name' => 'Technique',
             'name_ja' => 'テクニーク',
             'business_status' => 'RELOCATED',
@@ -550,6 +586,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660924, 139.697028');
 
         $store = Store::create([
+            'id' => 30,
             'name' => 'Manhattan Records',
             'name_ja' => 'マンハッタンレコード',
             'business_status' => 'OPERATIONAL',
@@ -566,6 +603,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662505, 139.69688');
 
         $store = Store::create([
+            'id' => 31,
             'name' => 'Disc Union Shibuya',
             'name_ja' => 'ディスクユニオン',
             'business_status' => 'OPERATIONAL',
@@ -581,6 +619,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660934, 139.698086');
 
         $store = Store::create([
+            'id' => 32,
             'name' => 'Tower Records Shibuya',
             'name_ja' => 'タワーレコード',
             'business_status' => 'OPERATIONAL',
@@ -597,6 +636,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661911, 139.700972');
 
         $store = Store::create([
+            'id' => 33,
             'name' => 'Mont-Bell',
             'name_ja' => 'モンベル',
             'business_status' => 'OPERATIONAL',
@@ -621,6 +661,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662339, 139.697618');
 
         $store = Store::create([
+            'id' => 34,
             'name' => 'Function Junction',
             'name_ja' => 'ファンクションジャンクション',
             'business_status' => 'RELOCATED',
@@ -636,6 +677,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662035, 139.697575');
 
         $store = Store::create([
+            'id' => 35,
             'name' => 'A&F Country',
             'name_ja' => 'A&Fカントリー',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -667,6 +709,7 @@ class StoresTableSeeder extends Seeder
         */
 
         $store = Store::create([
+            'id' => 36,
             'name' => 'Ikebe Digital Tower',
             'name_ja' => 'イケベ・デジタル・タワー',
             'business_status' => 'OPERATIONAL',
@@ -688,6 +731,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.656830, 139.700697');
 
         $store = Store::create([
+            'id' => 37,
             'name' => 'Zoff',
             'name_ja' => 'ゾフ',
             'business_status' => 'OPERATIONAL',
@@ -704,6 +748,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.657738, 139.697360');
 
         $store = Store::create([
+            'id' => 38,
             'name' => 'Zoff',
             'name_ja' => 'ゾフ',
             'business_status' => 'OPERATIONAL',
@@ -719,6 +764,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660804, 139.697525');
 
         $store = Store::create([
+            'id' => 39,
             'name' => 'Washin Optical Shibuya',
             'name_ja' => '和真メガネ',
             'business_status' => 'CLOSED_PERMANENTLY',
@@ -734,6 +780,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659868, 139.698984');
 
         $store = Store::create([
+            'id' => 40,
             'name' => 'Megane Ichiba',
             'name_ja' => '眼鏡市場',
             'business_status' => 'OPERATIONAL',
@@ -750,6 +797,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660889, 139.700693');
 
         $store = Store::create([
+            'id' => 41,
             'name' => 'Owndays',
             'name_ja' => 'オンデーズ',
             'business_status' => 'OPERATIONAL',
@@ -765,6 +813,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.658576, 139.699308');
 
         $store = Store::create([
+            'id' => 42,
             'name' => '999.9',
             'name_ja' => 'フォーナインズ',
             'business_status' => 'RELOCATED',
@@ -780,6 +829,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661781, 139.699920');
 
         $store = Store::create([
+            'id' => 43,
             'name' => 'Eyewear Mebius',
             'name_ja' => 'アイウェア・メビウス',
             'business_status' => 'OPERATIONAL',
@@ -796,6 +846,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.662270, 139.699513');
 
         $store = Store::create([
+            'id' => 44,
             'name' => 'Megane Super',
             'name_ja' => 'メガネスーパー',
             'business_status' => 'RELOCATED',
@@ -811,6 +862,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.660958, 139.698069');
 
         $store = Store::create([
+            'id' => 45,
             'name' => 'Klein',
             'name_ja' => 'クラインアイウェア',
             'business_status' => 'OPERATIONAL',
@@ -826,6 +878,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661403, 139.697093');
 
         $store = Store::create([
+            'id' => 46,
             'name' => 'JINS',
             'name_ja' => 'ジンズ',
             'business_status' => 'OPERATIONAL',
@@ -842,6 +895,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.661676, 139.697662');
 
         $store = Store::create([
+            'id' => 47,
             'name' => 'Kaneko optical',
             'name_ja' => '金子眼鏡',
             'business_status' => 'OPERATIONAL',
@@ -858,6 +912,7 @@ class StoresTableSeeder extends Seeder
         $store->fillCoordinatesFromString('35.659028, 139.703465');
 
         $store = Store::create([
+            'id' => 48,
             'name' => 'Ogura megane',
             'name_ja' => 'オグラメガネ',
             'business_status' => 'OPERATIONAL',

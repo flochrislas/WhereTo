@@ -324,6 +324,16 @@ td {
   flex-direction: column;
 }
 
+/* The page of an unknown address (errors/404.blade.php) */
+.notFound {
+  background-color: var(--bg-color-inner);
+  color: var(--color-txt-content);
+  margin: .1rem;
+  padding: 2rem 1rem;
+  flex: 1 1 auto;
+  text-align: center;
+}
+
 #content-unchained {
   background-color:  var(--bg-color-inner) ; /* almost black */
   margin: .1rem;

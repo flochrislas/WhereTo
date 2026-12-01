@@ -3,7 +3,8 @@
 #
 # The same steps as "npm run build" on a laptop (tools/android-app/README.md): the export of the site from the
 # seeders, the tests of the app on that export, then the APK, built in the container of the Containerfile.
-# They are in .github/actions/build-apk/, shared by the two jobs below.
+# They are in .github/actions/build-apk/, shared by the two jobs below (its first steps, in
+# .github/actions/setup-export/, also serve the website on GitHub Pages, pages.yml).
 #
 # The APK must be signed with the same key as the earlier ones, or a phone refuses it as an update. Whoever
 # holds that key can sign an APK that installs over the real app, so it is kept away from pull requests:
@@ -32,6 +33,7 @@ on:
     paths:
       - .github/workflows/release-apk.yml
       - .github/actions/build-apk/**
+      - .github/actions/setup-export/**
 
 # One build at a time per release
 concurrency:

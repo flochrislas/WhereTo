@@ -554,6 +554,9 @@ function ajaxDetails(url) {
     .then(html => {
       if (request === detailsRequest) {
         getDetailsDiv().innerHTML = html;
+        // A fragment of the site published as files starts with a robots "noindex", for a crawler that reads the
+        // fragment on its own (doc/18-hosting-on-github-pages.md). It says nothing about this page: out
+        getDetailsDiv().querySelectorAll('meta[name="robots"]').forEach(meta => meta.remove());
       }
     })
     .catch(status => {

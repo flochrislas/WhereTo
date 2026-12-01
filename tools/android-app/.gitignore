@@ -9,6 +9,8 @@ export-reference.json.new
 export-reference.json.old
 export.none
 export-reference.json.none
+# The web variant of the export, for a file host (GitHub Pages): the same pair, and what a run leaves, in web/
+web/
 build/
 # The signing key of the debug builds, generated once by build-apk.sh: never commit it
 .keystore/

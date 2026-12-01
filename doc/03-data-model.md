@@ -53,6 +53,15 @@ The `Location` trait adds `fillCoordinatesFromString('lat, lon')`, which parses 
 
 Seeders live in `database/seeders/` (namespace `Database\Seeders`). `DatabaseSeeder` runs, in order: restaurant types, restaurant tags, restaurants, store tags, stores, bar tags, bars, karaoke tags, karaokes, then flushes the cache. Every seeder starts with a `DELETE` on its table, so `php artisan db:seed` is the "reload the data" operation.
 
+**Every place carries its id**, as the first key of its block: `'id' => 12`. The id is the number in the addresses of the place (`/restaurant/details/12`), which people share and save and search engines index, while the database is rebuilt from the seeders at will (at every publication of the GitHub Pages site, doc 18). Left to the database, the number would be the position of the block, and would pass to another place as soon as a place is removed or added above. So:
+
+- an id never changes, and each kind has its own numbers (restaurant 12 and store 12 are two places);
+- a number is never given twice. Each place seeder keeps the record, `public const HIGHEST_ID_GIVEN = 238;` at the top of its class: a new place takes the next number and raises the constant, a removal leaves it alone. The seeder editor does both (`11-data-freshness.md`, section 9); a place added by hand must do the same, and the tests refuse an id above the constant;
+- a place that closed keeps its block and its id, with a `business_status`; a removed place takes its number away with it, for good;
+- `id` is in `$fillable` of the four models for that purpose. `tests/Architecture/PlaceSeedersTest.php` seeds the real seeders and checks that the places have exactly the ids written; the reader of the freshness tool refuses a seeder where an id is used twice or a place has none.
+
+The tags and the restaurant types have no written id: their addresses use the label.
+
 ## Cache keys
 
 Everything is cached with `rememberForever`. The seeder flushes the cache; any other data change (SQL, tinker) requires `php artisan cache:clear`. Laravel 13 refuses to unserialize cached objects unless their classes are listed in `cache.serializable_classes`; `config/cache.php` lists the eight place/tag models, the Eloquent `Collection` and the `Pivot` class that tags loaded through `belongsToMany` carry (`business_status` is stored as a plain string in the cached models, so the enum needs no entry).

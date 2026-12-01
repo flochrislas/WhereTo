@@ -54,9 +54,12 @@ npm run install-apk                    # on the phone plugged in by USB (waits f
 | `npm run apk` | the APK from the current `export/`, in `build/` |
 | `npm run install-apk` | installs the most recent APK of `build/` on the phone plugged in by USB (`./install-apk.sh [apk]`); it waits for the phone, and installs over the app already there, keeping its saved theme and choices |
 | `npm run build` | export, test, apk |
+| `npm run export:web` | the web variant of the export, for GitHub Pages, in `web/export/` (see "The website on GitHub Pages") |
+| `npm run test:web` | the same tests on the web variant, served as a file host serves it |
+| `npm run preview:web` | the web variant in a desktop browser: open http://localhost:8031/WhereTo/ |
 
 The tests run by hand, and before every APK through `npm run build`: they are not part of the CI (decided in
-November 2026).
+November 2026). On GitHub they run before an APK is attached to a release and before the website is published.
 
 ## The preview
 
@@ -120,6 +123,51 @@ update. Keep `.keystore/` on the laptop too: the secret cannot be read back from
   is signed with a key made for the occasion, so it does not install over the real app, and is kept as an
   artifact of the run for three days.
 - The app's version is still the date of the export (the time of the workflow run), not the name of the tag.
+
+## The website on GitHub Pages
+
+The same export, in a **web variant**, is the website at https://flochrislas.github.io/WhereTo/: files served by
+GitHub Pages for free, with no PHP and no database online. The reasons and the limits are in
+[`doc/18-hosting-on-github-pages.md`](../../doc/18-hosting-on-github-pages.md).
+
+```sh
+npm run export:web                     # web/export/ and web/export-reference.json
+npm run test:web                       # the tests, on the site served as Pages serves it
+npm run preview:web                    # http://localhost:8031/WhereTo/
+```
+
+`node export.mjs --web=<address>` exports for another public address (a domain name of one's own:
+`--web=https://whereto.example`); `php artisan app:export-static <dir> --web=<address>` is the command behind it.
+What the variant changes, all from that one address:
+
+- **The base path.** A project's site is under the name of its repository, so every address of a page starts
+  with `/WhereTo` (`/WhereTo/css/style.css`, `/WhereTo/ja/restaurants/`). The files are at the same places as in
+  the app's export: only the addresses written in them differ. At the root of a host the base path is empty.
+- **A final slash on the links.** A page is the file `ja/restaurants/index.html`, which a file host serves at
+  `/ja/restaurants/`; the address without the slash only answers with a redirection.
+- **What a website has**: "Copy URL" (with the public address), the web manifest, `sitemap.xml`, `404.html` (the
+  site's own page for an unknown address), the canonical addresses on the public address, and a robots
+  `noindex` at the top of the details fragments. `robots.txt` is written only for a site at the root of its
+  host: under a base path no crawler would read it.
+- **No service worker**, in either variant: the site needs the network (decided in December 2026, see doc 18).
+
+The preview knows the variant from `app-data/meta.json` (`basePath`) and serves the web one the way the
+documentation of GitHub Pages describes: under the base path, with the redirections to the addresses that end
+with a slash, and `404.html` for the rest. The browser spec runs the same tests on both, plus a few on the web
+one: every address a page names is under the base path, moving around needs no redirection, the not-found page,
+the sitemap.
+
+**Publishing** is the workflow `.github/workflows/pages.yml`: when `master` changes in `source/` or in this
+folder, it makes the web export, runs `npm run test:web`, and publishes. If a test fails, the site stays as it
+was. A pull request that changes `source/`, this folder or the workflow runs the export and the tests without
+publishing. Set once (if Pages is already on, choose the source in Settings > Pages instead):
+
+```sh
+gh api -X POST repos/flochrislas/WhereTo/pages -f build_type=workflow     # Settings > Pages > Source > GitHub Actions
+```
+
+For another address, set the repository variable `PAGES_URL` (`gh variable set PAGES_URL --body https://whereto.example`)
+and the domain in Settings > Pages; the workflow exports for that address.
 
 ## The export database
 

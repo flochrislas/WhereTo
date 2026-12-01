@@ -7,6 +7,7 @@ import { checkPlaceEdit, checkNewPlace } from './seeders.js';
 // The keys of the four seeders, with the input the page offers and whether null is a value.
 // The kinds share their key names (a store has no lunch_price, but the name means the same).
 export const KEY_TYPES = {
+    id: { type: 'fixed', nullable: false },
     name: { type: 'text', nullable: false },
     name_ja: { type: 'text', nullable: true },
     business_status: { type: 'status', nullable: true },
@@ -48,12 +49,12 @@ export function keyType(key, value) {
 }
 
 // The keys to offer for a kind: name, the optional keys, then every key its places use, in order of
-// first appearance.
+// first appearance. Not the id: the editor gives it, nobody types it.
 export function knownKeys(kind, places) {
     const keys = ['name', ...OPTIONAL_KEYS];
     for (const p of places) {
         if (p.kind !== kind) continue;
-        for (const { key } of p.fields) if (!keys.includes(key)) keys.push(key);
+        for (const { key } of p.fields) if (key !== 'id' && !keys.includes(key)) keys.push(key);
     }
     return keys;
 }

@@ -221,6 +221,8 @@ const nullable = (key, value) => keyInfo(key, value).nullable;
 // The input of one key, from its type.
 function input(key, value) {
     const type = keyType(key, value);
+    // The id of a place (the number in its addresses) is shown, never edited: no data-key, so nothing saves it
+    if (type === 'fixed') return `<input type="text" value="${esc(value)}" disabled title="The number in the addresses of the place: it never changes">`;
     const name = `data-key="${esc(key)}"`;
     if (type === 'status') return `<select ${name}><option value=""${value == null ? ' selected' : ''}>(none)</option>${STATUSES.map((s) => `<option${value === s ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
     if (type === 'boolean') return `<input type="checkbox" ${name} data-type="boolean"${value ? ' checked' : ''}>`;

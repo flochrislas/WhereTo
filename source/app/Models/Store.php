@@ -17,6 +17,8 @@ class Store extends Model implements Place
 
     // Accessible fields for mass update/create (Model::create($data), $model->update($data))
     protected $fillable = [
+        // The id is written in the seeder: it is the number in the addresses of the place (doc/03-data-model.md)
+        'id',
         'name', 'location', 'lat', 'lon', 'type', 'points', 'experience',
         'google_maps_link', 'official_website', 'score',
         'business_status', 'google_place_id', 'name_ja',

@@ -11,11 +11,11 @@
     {{ __('Website') }}</button>
   @endif
   {{-- Not in the stand-alone app: its pages have no address worth sharing --}}
-  @unless (\App\Support\Standalone::active())
+  @if (\App\Support\Standalone::sharesUrls())
   <button class="sortButton"
-    onclick="copyStringToClipboard('{{ \App\Support\LocaleUrl::route('stores.details.single',$place->id) }}')">
+    onclick="copyStringToClipboard('{{ \App\Support\LocaleUrl::share('stores.details.single', $place->id) }}')">
     {{ __('Copy URL') }}</button>
-  @endunless
+  @endif
   <button class="navButton" onclick="hideDetails()">{{ __('BACK') }}</button>
 </div>
 

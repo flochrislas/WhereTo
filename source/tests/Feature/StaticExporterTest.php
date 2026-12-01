@@ -187,4 +187,91 @@ class StaticExporterTest extends TestCase
         $this->assertSame('1 result', $this->exported('app-data/en/strings.json')['one']);
         $this->assertStringContainsString('ラーメン', $this->exported('app-data/ja/suggestions.json')[$ids['best']]);
     }
+
+    public function test_exports_the_web_variant_for_a_file_host(): void
+    {
+        $ids = $this->seedPlaces();
+        StaticExporter::prepare(self::DATE, 'https://example.github.io/WhereTo/');
+        (new StaticExporter)->export($this->tmp.'/export');
+        $dir = $this->tmp.'/export';
+
+        // The files are at the same places as in the app's export: the base path is in the addresses, not the folders
+        $this->assertFileExists("$dir/ja/restaurants/index.html");
+        $this->assertFileDoesNotExist("$dir/WhereTo");
+        $meta = $this->exported('app-data/meta.json');
+        $this->assertSame('/WhereTo', $meta['basePath']);
+        $this->assertSame('https://example.github.io/WhereTo', $meta['webUrl']);
+
+        // Every address of the site, in every page and fragment, is under the base path
+        foreach (File::allFiles($dir) as $file) {
+            if ($file->getExtension() !== 'html') {
+                continue;
+            }
+            preg_match_all('/\s(href|src|data-[\w-]+-url|data-twin-base)="(\/[^"]*)"/', $file->getContents(), $matches, PREG_SET_ORDER);
+            foreach ($matches as [, $attribute, $value]) {
+                $this->assertStringStartsWith('/WhereTo/', $value, $file->getRelativePathname().": $attribute");
+            }
+        }
+        $sentences = $this->exported('app-data/en/suggestions.json');
+        $this->assertStringContainsString('href="/WhereTo/restaurant/details/'.$ids['best'].'/"', $sentences[$ids['best']]);
+
+        // What a website has: the page of an unknown address, the sitemap on the public address, the manifest
+        $missing = File::get("$dir/404.html");
+        $this->assertStringContainsString('This page does not exist.', $missing);
+        $this->assertStringContainsString('href="/WhereTo/"', $missing);
+        $this->assertStringNotContainsString('no-such-page', $missing);
+        $this->assertStringContainsString('<link href="/WhereTo/css/style.css?v=', $missing);
+        $sitemap = File::get("$dir/sitemap.xml");
+        $this->assertStringContainsString('<loc>https://example.github.io/WhereTo/</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>https://example.github.io/WhereTo/ja/restaurants/</loc>', $sitemap);
+        $this->assertStringContainsString('<loc>https://example.github.io/WhereTo/restaurant/details/'.$ids['best'].'/</loc>', $sitemap);
+        $this->assertStringNotContainsString('localhost', $sitemap);
+        $manifest = $this->exported('manifest.json');
+        $this->assertSame('/WhereTo/', $manifest['start_url']);
+        $this->assertSame('/WhereTo/', $manifest['scope']);
+        $this->assertSame('/WhereTo/icons/icon-192.png', $manifest['icons'][0]['src']);
+        // Under a base path the crawlers would never read it; and still no service worker
+        $this->assertFileDoesNotExist("$dir/robots.txt");
+        $this->assertFileDoesNotExist("$dir/sw.js");
+
+        // A fragment says "noindex" itself (no header on a file host); a page does not
+        $this->assertStringStartsWith('<meta name="robots" content="noindex">', File::get("$dir/restaurants/details/{$ids['best']}/index.html"));
+        $this->assertStringNotContainsString('noindex', File::get("$dir/restaurant/details/{$ids['best']}/index.html"));
+    }
+
+    public function test_the_web_variant_at_the_root_of_a_host_has_a_robots_file(): void
+    {
+        $this->seedPlaces();
+        StaticExporter::prepare(self::DATE, 'https://whereto.example');
+        (new StaticExporter)->export($this->tmp.'/export');
+
+        $this->assertSame('', $this->exported('app-data/meta.json')['basePath']);
+        $this->assertStringContainsString('Sitemap: https://whereto.example/sitemap.xml', File::get($this->tmp.'/export/robots.txt'));
+        $this->assertSame('/', $this->exported('manifest.json')['start_url']);
+        $this->assertStringContainsString('href="/ja/restaurants/"', File::get($this->tmp.'/export/ja/index.html'));
+    }
+
+    public function test_the_export_of_the_app_has_none_of_the_web_files(): void
+    {
+        $this->seedPlaces();
+        StaticExporter::prepare(self::DATE);
+        (new StaticExporter)->export($this->tmp.'/export');
+
+        foreach (['404.html', 'sitemap.xml', 'robots.txt', 'manifest.json'] as $absent) {
+            $this->assertFileDoesNotExist($this->tmp.'/export/'.$absent);
+        }
+        $meta = $this->exported('app-data/meta.json');
+        $this->assertNull($meta['basePath']);
+        $this->assertNull($meta['webUrl']);
+    }
+
+    public function test_the_public_address_of_the_web_variant_is_checked(): void
+    {
+        foreach (['https://example.github.io/WhereTo', 'https://example.github.io/WhereTo/', 'https://whereto.example', 'http://localhost:8030/a/b'] as $url) {
+            $this->assertNull(StaticExporter::refuseWebUrl($url), $url);
+        }
+        foreach (['example.github.io/WhereTo', '/WhereTo', 'ftp://example.com/', 'https://example.com/?a=1', 'https://example.com/#top', 'https://example.com/a b', 'https://example.com/a"b', 'https://user@example.com/', 'https://example.com/..', 'https://example.com/a/./b'] as $url) {
+            $this->assertNotNull(StaticExporter::refuseWebUrl($url), $url);
+        }
+    }
 }

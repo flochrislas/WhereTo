@@ -10,6 +10,10 @@
 //    then move the result here;
 // 4. php artisan app:export-reference on the same database: the answers the parity tests compare with;
 // 5. print the summary of app-data/meta.json.
+// With --web or --web=<public address> (doc/18-hosting-on-github-pages.md): the web variant of the export, for a host
+// that only serves files (GitHub Pages), into web/export/ with web/export-reference.json beside it. The address is
+// where the files will be served; https://flochrislas.github.io/WhereTo when none is given.
+//
 // The previous export/ and its reference answers are replaced together, and only once the new pair is complete
 // (lib/publish.mjs): a failure or an interruption at any step leaves the previous pair, or brings it back.
 // One export at a time: they share the staging folder and the export database (a lock folder says one is running).
@@ -26,6 +30,18 @@ const compose = ['compose', '-f', join(repository, 'dev', 'compose.yaml')];
 const storage = join(repository, 'source', 'storage', 'app');
 const DATABASE = 'whereto_export';
 const direct = process.argv.includes('--direct');
+// The web variant: its public address, or null for the export of the Android app
+const WEB_URL = 'https://flochrislas.github.io/WhereTo';
+const webOption = process.argv.find(argument => argument === '--web' || argument.startsWith('--web='));
+const webUrl = webOption === undefined ? null : (webOption.slice('--web='.length) || WEB_URL);
+// "--web https://..." would be read as --web alone, and export for the default address without a word
+const stray = process.argv.slice(2).find(argument => !argument.startsWith('--'));
+if (stray !== undefined) {
+  console.error(`Unexpected argument "${stray}". The address of the web variant is written --web=<address>.`);
+  process.exit(2);
+}
+// Where the pair (export/ and export-reference.json) is put: here, or in web/ for the web variant
+const folder = webUrl === null ? here : join(here, 'web');
 
 /** Run podman compose with these arguments; the output, or the error with a message */
 function podman(args, options = {}) {
@@ -61,7 +77,8 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 
 // An earlier export may have been killed while it put its result in place: finish or undo that first, so that the
 // last complete export is at its public paths whatever happens to this run (lib/publish.mjs)
-const recovered = recover(here);
+mkdirSync(folder, { recursive: true });
+const recovered = recover(folder);
 if (recovered === 'restored') {
   console.log('An earlier export was interrupted while replacing the previous one: the previous one is back in place.');
 } else if (recovered === 'completed') {
@@ -93,9 +110,11 @@ if (!direct) {
 // 3. The export, written by Laravel in the container, then moved here
 const work = join(storage, 'static-export');
 rmSync(work, { recursive: true, force: true });
-console.log('Exporting (rebuilds whereto_export from the seeders)...');
+console.log(webUrl === null
+  ? 'Exporting (rebuilds whereto_export from the seeders)...'
+  : `Exporting the web variant for ${webUrl} (rebuilds whereto_export from the seeders)...`);
 try {
-  artisan(['app:export-static', 'storage/app/static-export']);
+  artisan(['app:export-static', 'storage/app/static-export', ...(webUrl === null ? [] : [`--web=${webUrl}`])]);
 } catch {
   fail('The export failed: see the messages above.');
 }
@@ -112,9 +131,9 @@ try {
 
 // Publish the pair (lib/publish.mjs): swapped in together, the previous pair put back on a failure, and an earlier
 // interrupted publication recovered first
-const target = join(here, 'export');
+const target = join(folder, 'export');
 try {
-  publish(here, work, reference);
+  publish(folder, work, reference);
 } catch (error) {
   fail(`The new export could not be put in place (the previous one is kept): ${error.message}`);
 }
@@ -128,7 +147,9 @@ console.log(`\nExport of ${meta.exportDate} in ${target}`);
 for (const [kind, count] of Object.entries(meta.places)) {
   console.log(`  ${kind.padEnd(12)} ${String(count).padStart(4)} places`);
 }
-if (!existsSync(join(here, 'export-reference.json'))) {
+if (!existsSync(join(folder, 'export-reference.json'))) {
   fail('export-reference.json is missing.');
 }
-console.log('Next: npm test (the tests), npm run preview (the app in a browser), npm run apk (the APK).');
+console.log(webUrl === null
+  ? 'Next: npm test (the tests), npm run preview (the app in a browser), npm run apk (the APK).'
+  : 'Next: npm run test:web (the tests), npm run preview:web (the site in a browser, as the host serves it).');

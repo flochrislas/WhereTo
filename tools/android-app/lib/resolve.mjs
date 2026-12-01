@@ -23,6 +23,7 @@ export const MIME_TYPES = {
   '.woff': 'font/woff',
   '.ttf': 'font/ttf',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml',
 };
 
 /** The content type of a file name, application/octet-stream when the extension is unknown */
@@ -39,24 +40,35 @@ function isFile(path) {
 }
 
 /**
- * The file that answers a request path (with or without its leading slash, with or without a query string) in the
- * export directory root: { status: 200, file, type } or { status: 404 }.
+ * The path of a request inside the export, "ja/restaurants" for "/ja/restaurants/?tags=ramen" (rules 1 and 2), or
+ * null when it is refused.
  */
-export function resolve(root, requestPath) {
+function relativePath(requestPath) {
   let path = String(requestPath ?? '');
   // 1. The query string (and a fragment, which a browser never sends but a hand-typed path may carry)
   path = path.replace(/[?#].*$/s, '');
   try {
     path = decodeURIComponent(path);
   } catch {
-    return { status: 404 };
+    return null;
   }
   // 2. No way out of the export: no "..", no backslash (a separator on some systems), no NUL
   const segments = path.split('/').filter(segment => segment !== '' && segment !== '.');
   if (segments.some(segment => segment === '..' || segment.includes('\\') || segment.includes('\0'))) {
+    return null;
+  }
+  return segments.join('/');
+}
+
+/**
+ * The file that answers a request path (with or without its leading slash, with or without a query string) in the
+ * export directory root: { status: 200, file, type } or { status: 404 }.
+ */
+export function resolve(root, requestPath) {
+  const relative = relativePath(requestPath);
+  if (relative === null) {
     return { status: 404 };
   }
-  const relative = segments.join('/');
   // 3. A file
   if (relative !== '' && isFile(join(root, relative))) {
     return { status: 200, file: join(root, relative), type: mimeType(relative) };
@@ -68,4 +80,46 @@ export function resolve(root, requestPath) {
   }
   // 5. Nothing
   return { status: 404 };
+}
+
+/**
+ * The answer of a host that only serves files to a request, for the web variant of the export
+ * (doc/18-hosting-on-github-pages.md): the rule of GitHub Pages as its documentation describes it, for a site
+ * served under basePath ("/WhereTo", or "" at the root of the host). Used by the preview and its tests only: the
+ * real host has the last word.
+ *   - outside the base path: a 404 of the host, with no page of the site;
+ *   - a file: served;
+ *   - a folder with an index.html: served at the address that ends with a slash, and a redirection (301) to that
+ *     address from the one without it, the query string kept;
+ *   - anything else: a 404 with the site's own 404.html as its body, when the export has one.
+ * { status: 200, file, type }, { status: 301, location } or { status: 404, file?, type? }.
+ */
+export function resolveHosted(root, basePath, requestPath) {
+  const url = String(requestPath ?? '');
+  const query = /\?[^#]*/.exec(url)?.[0] ?? '';
+  const path = url.replace(/[?#].*$/s, '');
+  if (basePath !== '' && path === basePath) {
+    return { status: 301, location: `${basePath}/${query}` };
+  }
+  if (basePath !== '' && !path.startsWith(`${basePath}/`)) {
+    return { status: 404 };
+  }
+  const missing = isFile(join(root, '404.html'))
+    ? { status: 404, file: join(root, '404.html'), type: MIME_TYPES['.html'] }
+    : { status: 404 };
+  const relative = relativePath(path.slice(basePath.length));
+  if (relative === null) {
+    return missing;
+  }
+  if (relative !== '' && isFile(join(root, relative))) {
+    return { status: 200, file: join(root, relative), type: mimeType(relative) };
+  }
+  const page = join(root, relative, 'index.html');
+  if (!isFile(page)) {
+    return missing;
+  }
+  if (!path.endsWith('/')) {
+    return { status: 301, location: `${path}/${query}` };
+  }
+  return { status: 200, file: page, type: MIME_TYPES['.html'] };
 }

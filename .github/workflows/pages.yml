@@ -1,0 +1,132 @@
+# Publishes the website on GitHub Pages (doc/18-hosting-on-github-pages.md): the site exported as files, with the
+# search computed in the browser, served for free at https://<owner>.github.io/<repository>/.
+# Runs when master changes in what makes the site; a few minutes later the new pages are online.
+#
+# The same export as the stand-alone Android app's (tools/android-app/), in its web variant: the addresses carry
+# the base path of the site (/WhereTo), and what a website has comes back (Copy URL, the manifest, the sitemap,
+# a 404 page). The tests of the export run on it, served the way Pages serves it; if one fails, nothing is
+# published and the site stays as it was.
+#
+# Once, before the first run on master: Settings > Pages > Source > "GitHub Actions". See
+# tools/android-app/README.md, "The website on GitHub Pages".
+#
+# Another address than the default one (a domain name of one's own): set the repository variable PAGES_URL
+# (Settings > Secrets and variables > Actions > Variables) to it, e.g. https://whereto.example.
+name: Website (GitHub Pages)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - source/**
+      - tools/android-app/**
+      - e2e/tests/standalone.spec.js
+      - e2e/tests/helpers.js
+      - e2e/package-lock.json
+      - .github/workflows/pages.yml
+      - .github/actions/setup-export/**
+  # By hand, from the Actions tab: publish master again (on another branch: export and tests only)
+  workflow_dispatch:
+  # A pull request that changes what makes the site tries it: the same export and tests, nothing published.
+  # Without this a change that breaks the export would only be noticed after its merge, as a site that no
+  # longer follows master.
+  pull_request:
+    paths:
+      - source/**
+      - tools/android-app/**
+      - e2e/tests/standalone.spec.js
+      - e2e/tests/helpers.js
+      - e2e/package-lock.json
+      - .github/workflows/pages.yml
+      - .github/actions/setup-export/**
+
+# One publication at a time, and never a cancelled one half-way: the next waits
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+# Nothing by default: each job asks for what it needs
+permissions: {}
+
+jobs:
+  build:
+    name: Export and test the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    env:
+      # The public address of the site: the pages name it (canonical addresses, sitemap, Copy URL) and take their
+      # base path from it
+      PAGES_URL: ${{ vars.PAGES_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+
+    # The export rebuilds the database whereto_export (the "export" connection of config/database.php) and
+    # refuses any other name
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: whereto_export
+          POSTGRES_USER: whereto
+          POSTGRES_PASSWORD: whereto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U whereto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up the export
+        uses: ./.github/actions/setup-export
+
+      # --direct: PHP runs here, not in the dev containers of a laptop. --web: the variant for a file host
+      - name: Export the site for ${{ env.PAGES_URL }}
+        working-directory: tools/android-app
+        run: node export.mjs --direct --web="$PAGES_URL"
+
+      # The Node tests, then the site in a browser, served as Pages serves it and compared with Laravel's answers
+      - name: Test the site on the export
+        working-directory: tools/android-app
+        run: npm run test:web
+
+      # The files as they are (no Jekyll), handed to the job below; on a pull request, only kept a day to look at
+      - name: Hand the files to Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: tools/android-app/web/export
+
+      - name: Keep the report of the browser tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
+
+  deploy:
+    name: Publish on GitHub Pages
+    # Only master is published: never a pull request, and a run by hand on another branch builds and tests
+    # without publishing. The environment "github-pages" (made by GitHub when Pages is turned on) normally
+    # accepts the default branch only as well, but that is a setting; this condition does not depend on it
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # To publish, and to prove to Pages that the files come from this workflow
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

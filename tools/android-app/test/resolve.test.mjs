@@ -67,3 +67,43 @@ test('the content types of the files of the export', () => {
   assert.equal(mimeType('A.SVG'), 'image/svg+xml');
   assert.equal(mimeType('a.unknown'), 'application/octet-stream');
 });
+
+test('resolveHosted: the web variant, as a file host serves it under a base path', async () => {
+  const { resolveHosted } = await import('../lib/resolve.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'whereto-hosted-'));
+  try {
+    mkdirSync(join(root, 'ja', 'restaurants'), { recursive: true });
+    mkdirSync(join(root, 'css'));
+    mkdirSync(join(root, 'empty'));
+    writeFileSync(join(root, 'index.html'), 'home');
+    writeFileSync(join(root, '404.html'), 'missing');
+    writeFileSync(join(root, 'ja', 'restaurants', 'index.html'), 'ja');
+    writeFileSync(join(root, 'css', 'style.css'), 'css');
+    const missing = { status: 404, file: join(root, '404.html'), type: 'text/html; charset=utf-8' };
+
+    // The site is under its base path only
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/'), { status: 404 });
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/ja/restaurants/'), { status: 404 });
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereToGo/'), { status: 404 });
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo'), { status: 301, location: '/WhereTo/' });
+    assert.equal(resolveHosted(root, '/WhereTo', '/WhereTo/').file, join(root, 'index.html'));
+    // A page is at the address that ends with a slash; the other one redirects there, the query string kept
+    assert.equal(resolveHosted(root, '/WhereTo', '/WhereTo/ja/restaurants/?tags=ramen').file, join(root, 'ja', 'restaurants', 'index.html'));
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/ja/restaurants?tags=ramen'), { status: 301, location: '/WhereTo/ja/restaurants/?tags=ramen' });
+    // A file, with its query string
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/css/style.css?v=1'), { status: 200, file: join(root, 'css', 'style.css'), type: 'text/css; charset=utf-8' });
+    // Unknown, a folder without a page, a way out of the export: the site's own page, as a 404
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/ja/restaurants/details/999/'), missing);
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/empty/'), missing);
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/../secret'), missing);
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/%2e%2e/secret'), missing);
+    // At the root of a host: no base path
+    assert.equal(resolveHosted(root, '', '/').file, join(root, 'index.html'));
+    assert.deepEqual(resolveHosted(root, '', '/ja/restaurants'), { status: 301, location: '/ja/restaurants/' });
+    // An export without a 404.html: a bare 404
+    rmSync(join(root, '404.html'));
+    assert.deepEqual(resolveHosted(root, '/WhereTo', '/WhereTo/nothing'), { status: 404 });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
