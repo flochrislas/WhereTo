@@ -127,7 +127,7 @@ class StaticExporter
 
         $places = [];
         foreach (LocaleUrl::locales() as $locale) {
-            foreach (['home', 'info', 'vip'] as $route) {
+            foreach (['home', 'food', 'info', 'vip'] as $route) {
                 $this->writePage($dir, LocaleUrl::route($route, [], false, $locale));
             }
         }

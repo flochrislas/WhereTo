@@ -344,6 +344,64 @@ td {
   overflow-y: auto;
 }
 
+/* The food page (food/main.blade.php): the chips of the foods, then a short text on each */
+.foodInfo {
+  padding: .4rem .8rem 2rem;
+  line-height: 1.5;
+  scroll-behavior: smooth;
+}
+.foodInfo h1 {
+  font-size: 1.4rem;
+  margin: .6rem 0 .2rem;
+  color: var(--color-lunch);
+}
+.foodInfo h2 {
+  font-size: 1rem;
+  margin: 1rem 0 .2rem;
+  color: var(--color-type);
+}
+.foodIntro {
+  margin: 0;
+}
+/* The text of a food: a cell like the rows of the lists, with its chip as heading */
+.foodEntry {
+  background-color: var(--bg-color-cell);
+  margin: .8rem 0;
+  padding: .4rem .8rem .6rem;
+  max-width: 46rem;
+  scroll-margin-top: .4rem; /* a little air above the food a chip leads to */
+}
+.foodEntry:first-of-type {
+  margin-top: 1.6rem;
+}
+.foodEntry h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+/* In a heading the chip is a label, not something to click */
+.foodEntry h3 .tag {
+  cursor: default;
+  margin-left: 0;
+}
+.foodEntry p {
+  margin: .3rem 0;
+}
+/* The food a chip led to */
+.foodEntry:target {
+  outline: 2px solid var(--color-dst);
+}
+.foodLinks {
+  font-size: .85rem;
+}
+.foodLinks a + a {
+  margin-left: 1.2rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .foodInfo { scroll-behavior: auto; }
+}
+
+
 /* The banner of a place no longer in business, above its standalone page (components/business-status.blade.php).
    The orange of the theme (dark and light variants come from the variables) */
 .businessStatus {
@@ -450,6 +508,11 @@ td {
 .sns {
   border-color: var(--tag-border-60);
   background-color: var(--tag-bg-60);
+}
+/* The button of the food page: the green of the cuisine tags */
+.foodButton {
+  background-color: var(--tag-bg-80);
+  border-color: color-mix(in srgb, var(--tag-bg-80) 65%, white);
 }
 .purchasePrice {
   display: none; /* no see until its ready...*/

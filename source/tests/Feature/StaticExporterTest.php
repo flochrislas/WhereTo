@@ -106,7 +106,7 @@ class StaticExporterTest extends TestCase
         $dir = $this->tmp.'/export';
         $this->assertSame(['restaurants' => 3, 'stores' => 1, 'bars' => 0, 'karaokes' => 0], $summary['places']);
         foreach (['', 'ja/'] as $prefix) {
-            foreach (['', 'info/main/', 'vip/main/', 'restaurants/', 'stores/', 'bars/', 'karaokes/'] as $page) {
+            foreach (['', 'food/', 'info/main/', 'vip/main/', 'restaurants/', 'stores/', 'bars/', 'karaokes/'] as $page) {
                 $this->assertFileExists("$dir/$prefix{$page}index.html");
             }
             // Every place, the closed one too: its address may have been kept

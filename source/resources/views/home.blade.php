@@ -37,6 +37,10 @@
       <div class="alphaVersion">{{ __('alpha version') }}</div>
     </a>
 
+    <a class="giantButton foodButton" href="{{ \App\Support\LocaleUrl::route('food') }}">
+      {{ __('Food Info') }}
+    </a>
+
     <a class="giantButton sns" href="https://facebook.com/enjoyShibuya/" target="_blank">
       Facebook
     </a>

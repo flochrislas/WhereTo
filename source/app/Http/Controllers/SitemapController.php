@@ -8,6 +8,7 @@ use App\Services\BarSearch;
 use App\Services\KaraokeSearch;
 use App\Services\RestaurantSearch;
 use App\Services\StoreSearch;
+use App\Support\FoodInfo;
 use App\Support\LocaleUrl;
 use App\Support\PublicUrl;
 use Illuminate\Http\Response;
@@ -44,7 +45,7 @@ class SitemapController extends Controller
     }
 
     /**
-     * sitemap.xml: the home page and the four main pages in every language, and the standalone page of every place
+     * sitemap.xml: the home page and the four main pages in every language, the food page, and the standalone page of every place
      * still in business in the languages it is indexable in (doc/12-multilingual-ui.md: English only until the
      * places get a Japanese name). Cached forever like the rest of the data (the seeder flushes the cache), so the
      * URLs are built on APP_URL, not on the hostname of whichever request came first. The languages are part of the
@@ -64,6 +65,10 @@ class SitemapController extends Controller
         foreach (LocaleUrl::locales() as $locale) {
             // e.g. /ja for the Japanese home page (absolute: false gives the path, PublicUrl adds APP_URL)
             $urls[] = [PublicUrl::to(LocaleUrl::route('home', [], false, $locale)), null];
+        }
+        // The food page, in the languages it is written in (English until another one has its own texts)
+        foreach (FoodInfo::languages() as $locale) {
+            $urls[] = [PublicUrl::to(LocaleUrl::route('food', [], false, $locale)), null];
         }
         foreach (self::KINDS as $mainRoute => [$searchClass, $singleRoute]) {
             foreach (LocaleUrl::locales() as $locale) {

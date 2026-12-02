@@ -5,9 +5,10 @@
                 keyboard and screen readers; aria-pressed tells them if the tag is selected
        details: a button in the details of a place, which selects the same tag in the filter
        static:  plain text, on the standalone page of a place (no filter there)
+       link:    a link to `href`, on the food page (a chip leads to the text about its food)
      The icon, for the tags that have one (config/tag_icons.php), decorates the label: aria-hidden, so a screen
      reader says the tag once, by its text. One sprite for all the icons, fetched once (doc/13-tag-icons.md). --}}
-@props(['tag', 'use' => 'static'])
+@props(['tag', 'use' => 'static', 'href' => null])
 @php($icon = \App\Support\Tags::icon($tag->label))
 {{-- What every use shows, written once: the icon if there is one, then the label --}}
 @php($content = new \Illuminate\Support\HtmlString(
@@ -27,6 +28,10 @@
     <button type="button" class="tag tagType{{ $tag->type }}" data-tag="{{ $tag->label }}" title="{{ __('Add this tag to the filter') }}" onclick="moveTag(event)">
       {{ $content }}
     </button>
+@elseif ($use === 'link')
+    <a class="tag tagType{{ $tag->type }}" href="{{ $href }}">
+      {{ $content }}
+    </a>
 @else
     <span class="tag tagType{{ $tag->type }}" data-tag="{{ $tag->label }}">
       {{ $content }}

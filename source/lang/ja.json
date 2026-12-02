@@ -105,5 +105,13 @@
     "Match :all or :any": ":all か :any に一致",
     "all tags": "すべてのタグ",
     "any tag": "いずれかのタグ",
-    "Japanese place names:": "店名の日本語表記："
+    "Japanese place names:": "店名の日本語表記：",
+    "Food Info": "料理ガイド",
+    "What is that dish? Short explanations of the foods you will meet in the restaurants of Shibuya: ramen, teishoku, katsu, gapao and many more.": "この料理は何？渋谷のレストランで出会う料理をやさしく紹介します。ラーメン、定食、カツ、ガパオなど。",
+    "Not sure what a dish is? Pick one, and find out before you order.": "どんな料理かわからないときは、注文する前にここでチェック。",
+    "Dishes": "料理",
+    "Cuisines": "各国料理",
+    "Kinds of place": "お店の種類",
+    "Show the restaurants": "このタグのレストランを見る",
+    "Back to the list": "一覧に戻る"
 }

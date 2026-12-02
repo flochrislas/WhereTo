@@ -39,6 +39,9 @@ $publicPages = function (): void {
     // Static view for the home page (resources/views/home.blade.php)
     Route::view('/', 'home')->name('home');
 
+    // The food page: what each food tag is, for a visitor who does not know the dish (App\Support\FoodInfo)
+    Route::view('food', 'food.main')->name('food');
+
     // Placeholder pages (resources/views/info/main.blade.php, vip/main.blade.php)
     Route::view('info/main', 'info.main')->name('info');
     Route::view('vip/main', 'vip.main')->name('vip');

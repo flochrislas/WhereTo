@@ -95,6 +95,7 @@ Public:
 | Method and path | Handler | Purpose |
 |---|---|---|
 | `GET /` | view `home` | Home page with four big buttons and the suggestion box |
+| `GET /food` | view `food.main` | The food page: every food tag of the restaurants as a chip, with a short text on what the food is (below) |
 | `GET /info/main`, `/vip/main` | views | Placeholder pages |
 | `GET /suggestions` | `SuggestionController@suggest` | HTML fragment with a lunch suggestion |
 | `GET /restaurants` | `RestaurantController@index` | Main page: all the tags and the default list of places |
@@ -129,3 +130,22 @@ See `08-findings.md` for the full checklist with what was fixed in the upgrade. 
 - Tag operators `OR`, `ANDNOT`, `ORNOT` exist server-side but the UI always sends `AND`.
 - `restaurant_types` is seeded but not used by any page (`restaurants.type` is free text).
 - Hidden header links (Info, VIP) are still `display: none`.
+
+## The food page
+
+`/food` ("Food Info" on the home page, the green button) explains the foods to a visitor who does not know them:
+what a teishoku is, why a hamburg is not a burger. One page, no script: the food tags as chips at the top, a
+short text for each below; a chip leads to its text in the same page, and each text links to the restaurants
+that carry the tag (`/restaurants?tags=ramen`). So it is the same on the Laravel site, in the export for
+GitHub Pages and in the Android app, offline included.
+
+- **The foods** are the restaurant tags of three groups (`restaurant_tags.type`): the dishes (100), the cuisines
+  (80) and the kinds of place (40). The tags about the service (60: smoking, English menu, visa...) are left out.
+  `App\Support\FoodInfo` gives them, in the order of the tag filter. A new food tag appears on the page by itself.
+- **The texts** are in `lang/en/food.php`, keyed by the label of the tag, written in the tone of the reviews.
+  `tests/Feature/FoodInfoTest.php` fails when a food tag has no text, or a text has no tag any more: a new food
+  tag needs its entry there.
+- **Japanese**: the labels, the headings and the links are translated like the rest; the texts are English, each
+  marked `lang="en"`, and the Japanese page is `noindex` and out of the sitemap, like any page without content in
+  its language (doc 12). A `lang/ja/food.php` with the same keys is all it takes to change that: an entry found
+  there is used, the page becomes indexable in Japanese and enters the sitemap.
