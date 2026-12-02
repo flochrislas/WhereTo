@@ -88,7 +88,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya',
             'type' => 'Fashion',
             'points' => 'Previously called 109men. Small shops mostly for young men\'s fashion.',
-            'experience' => 'Interesting styles, targets (very) young Japanese guys with trendy clothes and accessories. Employees are quite pushy. Not easy to find a fitting size for foreigners. Some restaurants on 7F, and an access to the rooof top, with a nice view, where it is possible to have your picture taken from way above so you appear with the legendary crossing below.',
+            'experience' => 'Interesting styles, targets (very) young Japanese guys with trendy clothes and accessories. Employees are quite pushy. Not easy to find a fitting size for foreigners. Some restaurants on 7F, and an access to the roof top, with a nice view, where it is possible to have your picture taken from way above so you appear with the legendary crossing below.',
             'google_maps_link' => 'https://www.google.com/maps/place/Magnet+by+Shibuya+109/@35.6583877,139.7002794,18z/data=!4m5!3m4!1s0x0:0x6c103e05d0fa17a7!8m2!3d35.6597803!4d139.7009392',
             'official_website' => 'https://www.shibuya109.jp/MAGNET/',
             'score' => 1,
@@ -187,7 +187,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya',
             'type' => 'Shoes',
             'points' => 'Dress shoes from Asics (Japanese sneakers brand).',
-            'experience' => 'Small shop selling dress shoes for men and woman. Leather, and more casual models as well. Most models go up to 28cm, some up to 30cm.',
+            'experience' => 'Small shop selling dress shoes for men and women. Leather, and more casual models as well. Most models go up to 28cm, some up to 30cm.',
             'google_maps_link' => 'https://www.google.com/maps/place/%E3%82%A2%E3%82%B7%E3%83%83%E3%82%AF%E3%82%B9%E3%82%A6%E3%82%A9%E3%83%BC%E3%82%AD%E3%83%B3%E3%82%B0+%E6%B8%8B%E8%B0%B7/@35.6586334,139.7018858,17z/data=!4m8!1m2!2m1!1sasics!3m4!1s0x0:0xea2cf1b0e6c971b!8m2!3d35.6602551!4d139.7050811',
             'official_website' => 'https://www.asics.com/jp/ja-jp/walking',
             'score' => 1,
@@ -218,9 +218,9 @@ class StoresTableSeeder extends Seeder
             'business_status' => 'OPERATIONAL',
             'google_place_id' => 'ChIJF3pqwViLGGARkf5tHf0FuxA',
             'location' => 'Shibuya',
-            'type' => 'Airsoft guns',
+            'type' => 'Airsoft Guns',
             'points' => 'Airsoft guns, replicas from anime, movies and military.',
-            'experience' => 'Those replicas look nice. Mostly handguns, some rifles as well. Prices range mostly betweeen 35 and 52 thousand yen.',
+            'experience' => 'Those replicas look nice. Mostly handguns, some rifles as well. Prices range mostly between 35 and 52 thousand yen.',
             'google_maps_link' => 'https://www.google.com/maps/place/Western+Arms/@35.6596055,139.7037567,17z/data=!4m5!3m4!1s0x60188b58c16a7a17:0x10bb05fd1d6dfe91!8m2!3d35.6602002!4d139.7054408',
             'official_website' => 'http://www.wa-gunnet.co.jp/',
             'score' => 2,
@@ -250,9 +250,9 @@ class StoresTableSeeder extends Seeder
             'name_ja' => 'やまや',
             'business_status' => 'OPERATIONAL',
             'location' => 'Shibuya',
-            'type' => 'World liquor',
+            'type' => 'World Liquor',
             'points' => 'Lots of Japanese and imported beverages. Some snacks, sweet, and other imported condiments as well.',
-            'experience' => 'Yamaya is a chain of stores selling mostly alcohol, but also a lot of imported beverages and condiments. This Yamaya is probably the most spacious I know. Very nice shopping there. They have tons of sake, wine, whiskey, beers, and many other stuff. Prices are quiet good as well. Common drinks are actually cheaper than combini or even supermarkets. It is a good place if you are looking for a nice bottle or some gifts. They provide with delivery service as well.',
+            'experience' => 'Yamaya is a chain of stores selling mostly alcohol, but also a lot of imported beverages and condiments. This Yamaya is probably the most spacious I know. Very nice shopping there. They have tons of sake, wine, whiskey, beers, and lots of other stuff. Prices are quite good as well. Common drinks are actually cheaper than combini or even supermarkets. It is a good place if you are looking for a nice bottle or some gifts. They provide delivery service as well.',
             'google_maps_link' => 'https://www.google.com/maps/place/Yamaya+Dogenzaka/@35.6576688,139.6976373,17z/data=!4m8!1m2!2m1!1syamaya!3m4!1s0x0:0x122e5af592861839!8m2!3d35.6575447!4d139.6955234',
             'official_website' => 'https://www.yamaya.jp/pages/store/store/413dougenn.html',
             'score' => 2,
@@ -268,7 +268,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya',
             'type' => 'Sports',
             'points' => 'Nice and relatively large sports shop.',
-            'experience' => 'Nice shop with a wide choice of sneakers from different brands, and equipement to test and help you to get the best fit for your feet. Also sells cloths, gears, protein packs...',
+            'experience' => 'Nice shop with a wide choice of sneakers from different brands, and equipment to test and help you to get the best fit for your feet. Also sells clothes, gears, protein packs...',
             'google_maps_link' => 'https://www.google.com/maps/place/B%26D/@35.658425,139.7013473,17z/data=!3m1!4b1!4m5!3m4!1s0x60188b59ac933b79:0x31446d6ad3a599b!8m2!3d35.658425!4d139.703536',
             'official_website' => 'https://www.bnd.co.jp/shop_detail/sibuya',
             'score' => 1,
@@ -283,9 +283,9 @@ class StoresTableSeeder extends Seeder
             'business_status' => 'OPERATIONAL',
             'google_place_id' => 'ChIJvamhX6mMGGARf280p9g3Va8',
             'location' => 'Shibuya',
-            'type' => '100yen shop',
+            'type' => '100yen Shop',
             'points' => 'All items are sold for 100 yen (+tax), and there is a lot of stuff.',
-            'experience' => 'Impressive choice of various items (gifts, housewares, snacks...) for 100 yen. 2 floors. A great place to find unexpensive souvenirs as well, as many things are very "Japanese".',
+            'experience' => 'Impressive choice of various items (gifts, housewares, snacks...) for 100 yen. 2 floors. A great place to find inexpensive souvenirs as well, as many things are very "Japanese".',
             'google_maps_link' => 'https://www.google.com/maps/place/DAISO/@35.6614889,139.6949319,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca95fa1a9bd:0xaf5537d8a7346f7f!8m2!3d35.6614846!4d139.6971206',
             'official_website' => 'https://www.daiso-sangyo.co.jp/shop/detail/8931',
             'score' => 3,
@@ -299,9 +299,9 @@ class StoresTableSeeder extends Seeder
             'name_ja' => 'キャンドゥ',
             'business_status' => 'CLOSED_PERMANENTLY',
             'location' => 'Shibuya',
-            'type' => '100yen shop',
+            'type' => '100yen Shop',
             'points' => 'All items are sold for 100 yen (+tax), and there is a lot of stuff.',
-            'experience' => 'Impressive choice of various items (gifts, housewares, snacks...) for 100 yen. A great place to find unexpensive souvenirs as well, as many things are very "Japanese". A bit less narrow and less crowded than Daiso.',
+            'experience' => 'Impressive choice of various items (gifts, housewares, snacks...) for 100 yen. A great place to find inexpensive souvenirs as well, as many things are very "Japanese". A bit less narrow and less crowded than Daiso.',
             'google_maps_link' => 'https://www.google.com/maps/place/Can+Do+Shibuya+Inokashira-dori/@35.6617661,139.6954257,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca96addf449:0x913ed7631d16f53c!8m2!3d35.6617618!4d139.6976144',
             'official_website' => 'https://www.cando-web.co.jp/',
             'score' => 2,
@@ -363,8 +363,8 @@ class StoresTableSeeder extends Seeder
             'google_place_id' => 'ChIJK2Vk2amMGGARBa5MfvSFnK4',
             'location' => 'Shibuya, Dogenzaka',
             'type' => 'Used Electronics',
-            'points' => 'Small shop. Buy and sell second hand smartphones and electronics..',
-            'experience' => 'Interesting choice of second hand stuff such as laptops, smartphones, some heaphones, video games consoles or video cameras...',
+            'points' => 'Small shop. Buy and sell second hand smartphones and electronics.',
+            'experience' => 'Interesting choice of second hand stuff such as laptops, smartphones, some headphones, video games consoles or video cameras...',
             'google_maps_link' => 'https://www.google.com/maps/place/%E3%81%98%E3%82%83%E3%82%93%E3%81%B1%E3%82%89+%E6%B8%8B%E8%B0%B7%E9%81%93%E7%8E%84%E5%9D%82%E5%BA%97/@35.6589056,139.6957593,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca9d964652b:0xae9c85f47e4cae05!8m2!3d35.6589013!4d139.697948',
             'official_website' => 'http://www.janpara.co.jp/',
             'score' => 2,
@@ -381,7 +381,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Udagawa',
             'type' => 'Used Electronics',
             'points' => 'Small shop, on 2 floors. Buy and sell second hand smartphones and electronics.',
-            'experience' => 'Interesting choice of second hand stuff such as laptops, smartphones, some heaphones, video games consoles or video cameras...',
+            'experience' => 'Interesting choice of second hand stuff such as laptops, smartphones, some headphones, video games consoles or video cameras...',
             'google_maps_link' => 'https://www.google.com/maps/place/Jun-Para+Shibuya+Udagawa/@35.6605314,139.6963436,16.75z/data=!4m5!3m4!1s0x60188ca90a37c15f:0xdecb0d4d9500cb3f!8m2!3d35.661687!4d139.6978643',
             'official_website' => 'http://www.janpara.co.jp/',
             'score' => 2,
@@ -397,7 +397,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, station',
             'type' => 'Mall',
             'points' => 'Big mall attached to Shibuya station.',
-            'experience' => 'Generally opened from 10am to 9pm. The mall might be tricky because of its first 3 floors are separated in 2 different buildings, the west and east malls. You might really need to <a target="blank" href="http://www.s-markcity.co.jp/foreign/floormap.html">lookup the map</a>.
+            'experience' => 'Generally open from 10am to 9pm. The mall might be tricky because its first 3 floors are separated in 2 different buildings, the west and east malls. You might really need to <a target="blank" href="http://www.s-markcity.co.jp/foreign/floormap.html">look up the map</a>.
           <ul>
               <li>B1F: Tokyu Food Show: lots of very nice food to buy for oneself or as a present</li>
               <li>1F: Fashion, interior, restaurants and cafes, beauty, services.</li>
@@ -424,7 +424,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Seibu',
             'type' => 'Mall',
             'points' => 'Big spacious mall with multitudes of small luxury shops.',
-            'experience' => 'Not crowded. Spacious, with many luxury fashion brands. Prices starts at about 12 thousand yen for the simplest white T-Shirt. The mall is divided in 2 buildings called A and B, that connects to each other on some floors. You can connect to their free wifi using the password "seibu123". Tax free service is available at A 7F.
+            'experience' => 'Not crowded. Spacious, with many luxury fashion brands. Prices start at about 12 thousand yen for the simplest white T-Shirt. The mall is divided in 2 buildings called A and B, that connect to each other on some floors. You can connect to their free wifi using the password "seibu123". Tax free service is available at A 7F.
           <ul>
               <li>A B2F: Restaurants</li>
               <li>A B1F: Japanese sweets</li>
@@ -445,7 +445,7 @@ class StoresTableSeeder extends Seeder
               <li>B 4F: Fashion (men)</li>
               <li>B 5F: Fashion (men)</li>
               <li>B 6F: Fashion (men)</li>
-              <li>B 7F: Tablewear, interior, furniture, gifts</li>
+              <li>B 7F: Tableware, interior, furniture, gifts</li>
               <li>B 8F: Watches, jewelry</li>
               <li>B RoofTop: Pet shop</li>
           </ul>',
@@ -527,7 +527,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Udagawacho',
             'type' => 'Records',
             'points' => 'Big chain of records shops.',
-            'experience' => 'Big chain, selling new and second hand music of all genre. Seems good to find some Japanese independant pop or some soul and jazz imports. Also sells some turntables, some CDs, DVDs, and books. The shop is spacious enough for comfortable shopping.',
+            'experience' => 'Big chain, selling new and second hand music of all genres. Seems good to find some Japanese independent pop or some soul and jazz imports. Also sells some turntables, some CDs, DVDs, and books. The shop is spacious enough for comfortable shopping.',
             'google_maps_link' => 'https://www.google.com/maps/place/HMV+record+shop+Shibuya/@35.6617985,139.6954999,17.25z/data=!4m5!3m4!1s0x60188ca9415924a3:0x81eea8f480cb05d5!8m2!3d35.6620243!4d139.6972123',
             'official_website' => 'http://recordshop.hmv.co.jp/',
             'score' => 1,
@@ -594,7 +594,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Udagawacho',
             'type' => 'Records',
             'points' => 'Awesome for rap and hip-hop.',
-            'experience' => 'Higly specilized in rap and hip-hop, with lots of American and Japanese vinyls, old and new.',
+            'experience' => 'Highly specialized in rap and hip-hop, with lots of American and Japanese vinyls, old and new.',
             'google_maps_link' => 'https://www.google.com/maps/place/Manhattan+Records/@35.6625155,139.6947012,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca94e710061:0x1d13fad0be6bdbfb!8m2!3d35.6625112!4d139.6968899',
             'official_website' => 'http://manhattanrecords.jp/',
             'score' => 1,
@@ -609,8 +609,8 @@ class StoresTableSeeder extends Seeder
             'business_status' => 'OPERATIONAL',
             'location' => 'Shibuya, Udagawacho',
             'type' => 'Records',
-            'points' => 'Very popular store for music and vinyls discs.',
-            'experience' => 'This store often appears in the world\'s top 10 best record shops... The first two floors have tons of used vinyl discs of every kind. Then going up there is dance and hip hop, and up again for punk, hardcore and heavy metal. In the basement is where you’ll find the some rare groove, soul and jazz. If you are a music enthusiast looking for rarities, this is a very exiting place.',
+            'points' => 'Very popular store for music and vinyl discs.',
+            'experience' => 'This store often appears in the world\'s top 10 best record shops... The first two floors have tons of used vinyl discs of every kind. Then going up there is dance and hip hop, and up again for punk, hardcore and heavy metal. In the basement is where you’ll find some rare groove, soul and jazz. If you are a music enthusiast looking for rarities, this is a very exciting place.',
             'google_maps_link' => 'https://www.google.com/maps/place/Disk+Union+Record+Vinyl+Store/@35.6608982,139.6958764,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca9a7bb87cd:0x116297446f5495a9!8m2!3d35.6608939!4d139.6980651',
             'official_website' => 'http://diskunion.net/',
             'score' => 2,
@@ -627,7 +627,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Jinnan',
             'type' => 'Records',
             'points' => 'Biggest records store in Japan.',
-            'experience' => '7 floors, selling mostly CDs, for all kind of music. Big, peculiar building, with another statue of Hachiko at its feet, it makes for another popular meeting points for young people.',
+            'experience' => '7 floors, selling mostly CDs, for all kinds of music. Big, peculiar building, with another statue of Hachiko at its feet, it makes for another popular meeting point for young people.',
             'google_maps_link' => 'https://www.google.com/maps/place/Tower+Records+Shibuya/@35.6619233,139.6988062,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca87eba86d5:0xc878b2fe3fed54f0!8m2!3d35.661919!4d139.7009949',
             'official_website' => 'http://tower.jp/',
             'score' => 1,
@@ -643,8 +643,8 @@ class StoresTableSeeder extends Seeder
             'google_place_id' => 'ChIJ19BkOKmMGGARV82saSruEaM',
             'location' => 'Shibuya, Udagawacho',
             'type' => 'Outdoor',
-            'points' => 'Big store selling all kind of outdoor clothes and gear.',
-            'experience' => 'Spacious and nice, it provides a relaxing shopping experience. There are a lot of clothes and gear for moutains, snow, and cycling. Mont-Bell is a Japanese brand, making high quality stuff and selling them slightly cheaper than big names such as The North Face. There is an English version of their website here: <a href="https://en.montbell.jp/">https://en.montbell.jp/.</a>.
+            'points' => 'Big store selling all kinds of outdoor clothes and gear.',
+            'experience' => 'Spacious and nice, it provides a relaxing shopping experience. There are a lot of clothes and gear for mountains, snow, and cycling. Mont-Bell is a Japanese brand, making high quality stuff and selling them slightly cheaper than big names such as The North Face. There is an English version of their website here: <a href="https://en.montbell.jp/">https://en.montbell.jp/.</a>.
           <ul>
               <li>B1F: Restaurant Spice Magic</li>
               <li>1F: Accessory</li>
@@ -714,8 +714,8 @@ class StoresTableSeeder extends Seeder
             'name_ja' => 'イケベ・デジタル・タワー',
             'business_status' => 'OPERATIONAL',
             'location' => 'Shibuya',
-            'type' => 'Music gear',
-            'points' => 'Sells and show stuff for DJs and home studio, keyboards and pianos.',
+            'type' => 'Music Gear',
+            'points' => 'Sells and shows stuff for DJs and home studio, keyboards and pianos.',
             'experience' => 'Crappy, easy to miss entrance in a back street, but this is a nice shop with a lot of stuff you can see and try.
           <ul>
               <li>3F: DJs controller, turntables, mixers, speakers...</li>
@@ -837,7 +837,7 @@ class StoresTableSeeder extends Seeder
             'location' => 'Shibuya, Jinnan',
             'type' => 'Glasses',
             'points' => 'Small shop with some models out of the ordinary.',
-            'experience' => 'Easy to miss, situated on 3 floor. Small shop, selling a German brand that has some interesting unique designs. Not so much choice though, and prices are rather high, like between 46 and 69 thousand yen.',
+            'experience' => 'Easy to miss, situated on the 3rd floor. Small shop, selling a German brand that has some interesting unique designs. Not so much choice though, and prices are rather high, like between 46 and 69 thousand yen.',
             'google_maps_link' => 'https://www.google.com/maps/place/Eyewear+Mebius+%E6%B8%8B%E8%B0%B7/@35.6622188,139.6973623,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca8efc7cfff:0x6b206c380fa7cc21!8m2!3d35.6622188!4d139.699551',
             'official_website' => 'https://www.eyewearmebius.com/shop-info/',
             'score' => 0,

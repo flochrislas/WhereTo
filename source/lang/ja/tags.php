@@ -159,7 +159,6 @@ return [
     // Restaurant types (the type column of the restaurants, shown in the lunch suggestion through tag_label();
     // the ones that are also tag labels are above)
     'abura soba' => '油そば',
-    'bar cafe' => 'バー＆カフェ',
     'bar restaurant' => 'バー＆レストラン',
     'beef' => '牛肉料理',
     'burritos' => 'ブリトー',
@@ -169,10 +168,9 @@ return [
     'cuban' => 'キューバ料理',
     'ethnic' => 'エスニック',
     'exotic' => '異国料理',
-    'family' => 'ファミリー向け',
-    'family restaurant' => 'ファミレス',
+    'family' => 'ファミレス',
     'fried chicken to go' => 'テイクアウトの唐揚げ',
-    'guykatsu' => '牛カツ',
+    'gyukatsu' => '牛カツ',
     'indian curry' => 'インドカレー',
     'japanese fast-food' => '和風ファストフード',
     'lounge' => 'ラウンジ',
