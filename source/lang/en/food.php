@@ -74,5 +74,6 @@ return [
     'burrito' => 'A big flour tortilla rolled around rice, beans, meat, salsa, cheese and guacamole. A whole meal you can hold in one hand, at least for the first three bites. After that, good luck.',
     'tonkotsu' => 'A ramen broth made by boiling pork bones for many hours, until it turns white, creamy and very rich. The style comes from Fukuoka, in the south. Thin straight noodles, and you can order a refill of noodles (kaedama) to finish your soup. Not light, not sorry.',
     'miso' => 'Fermented soybean paste, one of the big flavours of Japan: salty, deep and warming. Here it mostly means miso ramen, a rich broth from the cold north, often with corn and butter on top. Perfect in winter, still very good in August.',
+    'tsukemen' => 'Ramen in two bowls: cold or warm noodles on one side, a thick and strong soup on the other. You dip the noodles in the soup, a few at a time, and slurp. The noodles are thicker than usual, and many shops give you a large portion for the same price. When the noodles are gone, you can ask for hot broth (soup-wari) to thin what is left and drink it.',
     'organic' => 'Ingredients grown without chemicals, cooked simply. Lots of vegetables, brown rice, small healthy dishes on a tray. You will leave feeling like a better person, at least until dinner.',
 ];

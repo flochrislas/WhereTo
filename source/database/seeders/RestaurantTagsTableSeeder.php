@@ -503,6 +503,12 @@ class RestaurantTagsTableSeeder extends Seeder
         ]);
 
         RestaurantTag::create([
+            'label' => 'tsukemen',
+            'type' => '100',
+            'weight' => '0',
+        ]);
+
+        RestaurantTag::create([
             'label' => 'organic',
             'type' => '100',
             'weight' => '0',

@@ -91,6 +91,7 @@ return [
     'burrito' => 'ブリトー',
     'tonkotsu' => '豚骨',
     'miso' => '味噌',
+    'tsukemen' => 'つけ麺',
     'organic' => 'オーガニック',
 
     // Stores

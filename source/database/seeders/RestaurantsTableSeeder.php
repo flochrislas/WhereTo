@@ -648,7 +648,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso', 'tonkotsu']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso', 'tonkotsu', 'tsukemen']);
         $resto->fillCoordinatesFromString('35.656451, 139.700907');
 
         /* Place closed - confirmed 2017-12-26

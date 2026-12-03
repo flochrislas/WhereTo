@@ -1,12 +1,12 @@
 # Tag icons: a small picture next to each tag
 
-Implemented in November 2026 (branch `tag-icons`). Each tag of the tag cloud and of the place details shows a small, cute picture before its label (ramen, pasta, beer...), so that the cloud can be scanned at a glance, and so that the Japanese page (`12-multilingual-ui.md`) shows the same picture with only the word changing. 118 tag labels have one; the other tags show their text only.
+Implemented in November 2026 (branch `tag-icons`). Each tag of the tag cloud and of the place details shows a small, cute picture before its label (ramen, pasta, beer...), so that the cloud can be scanned at a glance, and so that the Japanese page (`12-multilingual-ui.md`) shows the same picture with only the word changing. 120 tag labels have one; the other tags show their text only.
 
 ## 1. The icon decorates the label, it does not replace it
 
 About a third of the tags are things one can draw; the rest are qualities and services (customisable dishes, small servings, menu with calories). And a bowl does not tell ramen from noodles from soba at 20 px. So the label always stays, on desktop and on the phone (a phone has no hover to explain a symbol), and the icon carries `aria-hidden="true"`: a screen reader announces each tag once, by its label.
 
-A tag without a picture is not a fault: `western`, the karaoke chains and most qualities have none, on purpose. Three tags share the ramen bowl (`ramen`, `tonkotsu`, `miso`: the last two are tastes of ramen).
+A tag without a picture is not a fault: `western`, the karaoke chains and most qualities have none, on purpose. Three tags share the ramen bowl (`ramen`, `tonkotsu`, `miso`: the last two are tastes of ramen), and `katsudon` shares the cutlet of `katsu`.
 
 ## 2. Where the pictures come from
 
@@ -16,7 +16,7 @@ One sprite, three sources. All are vector, so they are sharp at any size and pix
 |---|---|---|---|
 | **Fluent Emoji, flat style** (Microsoft, GitHub `microsoft/fluentui-emoji`, MIT) | 67 | `fluent/` | everything the set has: pizza, sushi, beer, shopping bags, guitar... |
 | **Generated, then traced** | 19 | `traced/` (from `generated/`) | the dishes the set lacks: omurice, soba, gapao, okonomiyaki, gyoza... |
-| **Written by hand as SVG** | 23 | `svg/` | the flags of the cuisines, the Africa silhouette, three scenes (`yakiniku`, `shabushabu`, `terrace`), six things no emoji shows (a record, a shisha pipe, a standing table, a pub sign, an English menu, a crossed-out yen coin for no table charge) and two store tags whose emoji said the wrong thing: `music` (a CD with a note, not a radio: the tag is for shops selling CDs) and `drinks` (a bottle of wine and a bottle of whisky, not a soft drink: the tag is for liquor shops) |
+| **Written by hand as SVG** | 24 | `svg/` | the flags of the cuisines, the Africa silhouette, three scenes (`yakiniku`, `shabushabu`, `terrace`), one dish (`tsukemen`: a bowl of noodles, a bowl of soup, and chopsticks dipping one into the other), six things no emoji shows (a record, a shisha pipe, a standing table, a pub sign, an English menu, a crossed-out yen coin for no table charge) and two store tags whose emoji said the wrong thing: `music` (a CD with a note, not a radio: the tag is for shops selling CDs) and `drinks` (a bottle of wine and a bottle of whisky, not a soft drink: the tag is for liquor shops) |
 
 Only the flat style of Fluent Emoji is used: the 3D and Color styles are gradients, which are heavier and need `id`s, and a sprite cannot hold ids safely (they would be shared by every symbol). `build.mjs` refuses a source with an `id`.
 
@@ -86,12 +86,12 @@ One sprite and no script: one request for all the icons, instead of one per tag.
 
 | | Raw | Gzipped |
 |---|---|---|
-| The sprite, 109 icons | 345 KB | 94 KB |
+| The sprite, 110 icons | 346 KB | 95 KB |
 | of which the 19 traced dishes | about 200 KB | about 45 KB |
 
 - **Compression matters**: the Nginx configuration of `06-deploy-production.md` compresses `image/svg+xml`. The dev server does not, and sends the 345 KB.
 - **Cached and versioned**: the URL carries `?v=<modification time>`, so a new sprite is a new URL. The service worker pre-caches that exact URL (the page gives it the version in `data-icons-version`, see `04-how-it-works.md` section 10), so the icons are there on an offline visit.
-- **Not done**: one sprite per kind of place. All four pages load the 109 icons, and the karaokes page uses two of them. A split would cut that download, at the price of four files: not worth it for an app and a set of this size.
+- **Not done**: one sprite per kind of place. All four pages load the 110 icons, and the karaokes page uses two of them. A split would cut that download, at the price of four files: not worth it for an app and a set of this size.
 
 ## 6. Open points
 

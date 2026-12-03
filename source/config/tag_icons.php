@@ -47,6 +47,7 @@ return [
     'mexican' => 'taco',
     'tonkotsu' => 'ramen',
     'miso' => 'ramen',
+    'tsukemen' => 'tsukemen',
     'beer' => 'beer-mug',
     'craft beers' => 'clinking-beer-mugs',
     'wine' => 'wine-glass',
