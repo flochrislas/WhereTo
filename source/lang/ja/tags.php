@@ -75,6 +75,7 @@ return [
     'gyoza' => '餃子',
     'dumpling' => '点心',
     'katsu' => 'カツ',
+    'katsudon' => 'カツ丼',
     'yakitori' => '焼き鳥',
     'kushiage' => '串揚げ',
     'yakiniku' => '焼肉',

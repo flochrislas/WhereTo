@@ -407,6 +407,12 @@ class RestaurantTagsTableSeeder extends Seeder
         ]);
 
         RestaurantTag::create([
+            'label' => 'katsudon',
+            'type' => '100',
+            'weight' => '20',
+        ]);
+
+        RestaurantTag::create([
             'label' => 'yakitori',
             'type' => '100',
             'weight' => '11',

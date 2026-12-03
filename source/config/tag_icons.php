@@ -99,6 +99,7 @@ return [
     'croque-monsieur' => 'croque-monsieur',
     'gyoza' => 'gyoza',
     'katsu' => 'katsu',
+    'katsudon' => 'katsu',
     'yakitori' => 'yakitori',
     'kushiage' => 'kushiage',
     'teppanyaki' => 'teppanyaki',
