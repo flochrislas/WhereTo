@@ -62,7 +62,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'tonkotsu']);
         $resto->fillCoordinatesFromString('35.658545, 139.698468');
 
         $resto = Restaurant::create([
@@ -160,7 +160,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso']);
         $resto->fillCoordinatesFromString('35.660566, 139.698425');
 
         $resto = Restaurant::create([
@@ -282,7 +282,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['turk']);
+        $resto->attachTags(['turk', 'kebab']);
         $resto->fillCoordinatesFromString('35.660339, 139.697128');
 
         $resto = Restaurant::create([
@@ -379,7 +379,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pizza']);
+        $resto->attachTags(['pizza', 'small servings']);
         $resto->fillCoordinatesFromString('35.658785, 139.698675');
 
         $resto = Restaurant::create([
@@ -550,7 +550,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pizza']);
+        $resto->attachTags(['pizza', 'small servings']);
         $resto->fillCoordinatesFromString('35.656251, 139.701582');
 
         $resto = Restaurant::create([
@@ -598,7 +598,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai']);
+        $resto->attachTags(['thai', 'small servings']);
         $resto->fillCoordinatesFromString('35.655904, 139.705592');
 
         $resto = Restaurant::create([
@@ -648,7 +648,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso', 'tonkotsu']);
         $resto->fillCoordinatesFromString('35.656451, 139.700907');
 
         /* Place closed - confirmed 2017-12-26
@@ -988,7 +988,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['mexican', 'to-go', 'visa', 'burrito']);
+        $resto->attachTags(['mexican', 'to-go', 'visa', 'burrito', 'small servings', 'fast food']);
         $resto->fillCoordinatesFromString('35.662400, 139.700988');
 
         $resto = Restaurant::create([
@@ -1061,7 +1061,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai']);
+        $resto->attachTags(['thai', 'gapao']);
         $resto->fillCoordinatesFromString('35.655802, 139.701326');
 
         $resto = Restaurant::create([
@@ -1207,7 +1207,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'to-go', 'visa']);
+        $resto->attachTags(['burger', 'to-go', 'visa', 'fast food']);
         $resto->fillCoordinatesFromString('35.659356, 139.698361');
 
         $resto = Restaurant::create([
@@ -1280,7 +1280,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.660128, 139.698765');
 
         $resto = Restaurant::create([
@@ -1696,7 +1696,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['soba', 'katsu', 'katsudon']);
+        $resto->attachTags(['soba', 'katsu', 'katsudon', 'fast food']);
         $resto->fillCoordinatesFromString('35.661508,139.696770');
 
         $resto = Restaurant::create([
@@ -1937,7 +1937,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry']);
+        $resto->attachTags(['japanese curry', 'filling']);
         $resto->fillCoordinatesFromString('35.657186, 139.696305');
 
         $resto = Restaurant::create([
@@ -2132,7 +2132,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.6609782, 139.6986629');
 
         $resto = Restaurant::create([
@@ -2157,7 +2157,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'tonkotsu', 'miso', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'tonkotsu', 'miso', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.657915, 139.699472');
 
         $resto = Restaurant::create([
@@ -2205,7 +2205,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.658978, 139.696993');
 
         $resto = Restaurant::create([
@@ -2229,7 +2229,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['indian', 'curry', 'all you can eat']);
+        $resto->attachTags(['indian', 'curry', 'all you can eat', 'vegetarian friendly']);
         $resto->fillCoordinatesFromString('35.661124, 139.701007');
 
         $resto = Restaurant::create([
@@ -2353,7 +2353,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'filling', 'japanese']);
+        $resto->attachTags(['ramen', 'filling', 'japanese', 'English menu', 'tonkotsu']);
         $resto->fillCoordinatesFromString('35.658967, 139.699456');
 
         $resto = Restaurant::create([
@@ -2716,7 +2716,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['chinese', 'dumpling']);
+        $resto->attachTags(['chinese', 'dumpling', 'fast food']);
         $resto->fillCoordinatesFromString('35.659986, 139.699698');
 
         $resto = Restaurant::create([
@@ -2740,7 +2740,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['sushi', 'japanese']);
+        $resto->attachTags(['sushi', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.658616, 139.698996');
 
         $resto = Restaurant::create([
@@ -2764,7 +2764,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['cafe', 'small servings', 'italian', 'smoking area', 'open air space']);
+        $resto->attachTags(['cafe', 'small servings', 'italian', 'smoking area', 'open air space', 'sandwich']);
         $resto->fillCoordinatesFromString('35.660203, 139.697491');
 
         $resto = Restaurant::create([
@@ -2788,7 +2788,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['katsu', 'katsudon', 'filling']);
+        $resto->attachTags(['katsu', 'katsudon', 'filling', 'English menu', 'fast food']);
         $resto->fillCoordinatesFromString('35.658768, 139.698308');
 
         $resto = Restaurant::create([
@@ -2908,7 +2908,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['sushi', 'japanese']);
+        $resto->attachTags(['sushi', 'japanese', 'English menu']);
         $resto->fillCoordinatesFromString('35.661094, 139.696603');
 
         $resto = Restaurant::create([
@@ -3031,7 +3031,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['tsukemen', 'ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['tsukemen', 'ramen', 'noodles', 'japanese', 'tonkotsu']);
         $resto->fillCoordinatesFromString('35.659501, 139.697777');
 
         $resto = Restaurant::create([
@@ -3104,7 +3104,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'tantanmen']);
+        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'tantanmen', 'English menu']);
         $resto->fillCoordinatesFromString('35.655730, 139.693535');
 
         $resto = Restaurant::create([
@@ -3250,7 +3250,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'gyoza']);
+        $resto->attachTags(['ramen', 'noodles', 'gyoza', 'filling']);
         $resto->fillCoordinatesFromString('35.658670, 139.698520');
 
         $resto = Restaurant::create([
@@ -3348,7 +3348,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['mexican', 'sandwich', 'to-go', 'no smoking', 'English menu', 'cafe']);
+        $resto->attachTags(['mexican', 'sandwich', 'to-go', 'no smoking', 'English menu', 'cafe', 'bar']);
         $resto->fillCoordinatesFromString('35.653342, 139.704487');
 
         $resto = Restaurant::create([
@@ -3519,7 +3519,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'katsu', 'japanese curry', 'smoking allowed']);
+        $resto->attachTags(['pasta', 'katsu', 'japanese curry', 'smoking allowed', 'taco rice', 'bar']);
         $resto->fillCoordinatesFromString('35.656484, 139.701585');
 
         $resto = Restaurant::create([
@@ -3666,7 +3666,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['turk']);
+        $resto->attachTags(['turk', 'kebab']);
         $resto->fillCoordinatesFromString('35.657500, 139.699144');
 
         $resto = Restaurant::create([
@@ -3690,7 +3690,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['soba', 'tenpura', 'no smoking']);
+        $resto->attachTags(['soba', 'tenpura', 'no smoking', 'English menu']);
         $resto->fillCoordinatesFromString('35.659702, 139.700843');
 
         $resto = Restaurant::create([
@@ -3858,7 +3858,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['thai', 'gapao', 'green curry']);
+        $resto->attachTags(['thai', 'gapao', 'green curry', 'small servings']);
         $resto->fillCoordinatesFromString('35.657055, 139.703530');
 
         $resto = Restaurant::create([
@@ -4173,7 +4173,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['meat']);
+        $resto->attachTags(['meat', 'fast food']);
         $resto->fillCoordinatesFromString('35.657812, 139.696217');
 
         $resto = Restaurant::create([
@@ -4441,7 +4441,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'fast food', 'no smoking']);
+        $resto->attachTags(['japanese curry', 'fast food', 'no smoking', 'English menu']);
         $resto->fillCoordinatesFromString('35.659364, 139.701136');
 
         $resto = Restaurant::create([
@@ -4635,7 +4635,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu', 'smoking area', 'japanese curry']);
+        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu', 'smoking area', 'japanese curry', 'bar']);
         $resto->fillCoordinatesFromString('35.656753, 139.701437');
 
         $resto = Restaurant::create([
@@ -4831,7 +4831,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'sandwich', 'English menu']);
+        $resto->attachTags(['burger', 'sandwich', 'English menu', 'bar']);
         $resto->fillCoordinatesFromString('35.660576, 139.699281');
 
         $resto = Restaurant::create([
@@ -4855,7 +4855,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pasta', 'hamburg', 'omurice', 'curry', 'smoking area', 'English menu', 'teishoku']);
+        $resto->attachTags(['pasta', 'hamburg', 'omurice', 'curry', 'smoking area', 'English menu', 'teishoku', 'bar']);
         $resto->fillCoordinatesFromString('35.658232, 139.699348');
 
         $resto = Restaurant::create([
@@ -5098,7 +5098,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['curry']);
+        $resto->attachTags(['curry', 'sandwich']);
         $resto->fillCoordinatesFromString('35.662427, 139.697371');
 
         $resto = Restaurant::create([
@@ -5243,7 +5243,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['meat']);
+        $resto->attachTags(['meat', 'menu with calories']);
         $resto->fillCoordinatesFromString('35.657248, 139.696506');
 
         $resto = Restaurant::create([
@@ -5438,7 +5438,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu']);
+        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu', 'bar']);
         $resto->fillCoordinatesFromString('35.660059, 139.697676');
 
         $resto = Restaurant::create([
@@ -5735,7 +5735,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'burger', 'western', 'smoking area']);
+        $resto->attachTags(['pasta', 'burger', 'western', 'smoking area', 'bar']);
         $resto->fillCoordinatesFromString('35.659790, 139.697697');
 
         $resto = Restaurant::create([
@@ -5759,7 +5759,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['cafe', 'pasta']);
+        $resto->attachTags(['cafe', 'pasta', 'small servings', 'bar']);
         $resto->fillCoordinatesFromString('35.662616, 139.697090');
 
         $resto = Restaurant::create([
@@ -5883,7 +5883,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burrito', 'vegetarian friendly', 'English menu']);
+        $resto->attachTags(['burrito', 'vegetarian friendly', 'English menu', 'filling']);
         $resto->fillCoordinatesFromString('35.661473, 139.696902');
 
         $resto = Restaurant::create([
