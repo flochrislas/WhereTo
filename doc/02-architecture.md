@@ -140,7 +140,8 @@ that carry the tag (`/restaurants?tags=ramen`). So it is the same on the Laravel
 GitHub Pages and in the Android app, offline included.
 
 - **The foods** are the restaurant tags of three groups (`restaurant_tags.type`): the dishes (100), the cuisines
-  (80) and the kinds of place (40). The tags about the service (60: smoking, English menu, visa...) are left out.
+  (80) and the kinds of place (40). The tags about the service (60: smoking, English menu...) and the payment
+  tags (25 and 20, doc 20) are left out.
   `App\Support\FoodInfo` gives them, in the order of the tag filter. A new food tag appears on the page by itself.
 - **The texts** are in `lang/en/food.php`, keyed by the label of the tag, written in the tone of the reviews.
   `tests/Feature/FoodInfoTest.php` fails when a food tag has no text, or a text has no tag any more: a new food

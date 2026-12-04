@@ -85,12 +85,30 @@
 
 <div class="detailRow">
   <div class="detail">
-  @foreach ($place->tagsCached() as $placeTag)
+  @foreach ($place->otherTags() as $placeTag)
       {{-- $tagUse: set by the standalone page, which has no filter to add a tag to --}}
       <x-tag :tag="$placeTag" :use="$tagUse ?? 'details'" />
   @endforeach
   </div>
 </div>
+
+{{-- The payment methods, from Tabelog (doc/20-payment-methods.md). A place that was looked up and takes none says
+     it is most likely cash only; a place nobody looked up has no row --}}
+@php($paymentTags = $place->paymentTags())
+@if ($paymentTags->isNotEmpty() || $place->isProbablyCashOnly())
+<div class="detailRow">
+  <div class="detail payment" role="group" aria-label="{{ __('Payment') }}"
+       overlay="{{ __('Payment') }}">
+  @forelse ($paymentTags as $placeTag)
+      {{-- A method is not in the filter: plain text. A kind of payment is, and selects itself there --}}
+      <x-tag :tag="$placeTag" :use="$placeTag->inFilter() ? ($tagUse ?? 'details') : 'static'" />
+  @empty
+      {{-- The warning sign is a symbol of the sprite of the tag icons (doc/13-tag-icons.md), though not the icon of a tag --}}
+      <span class="cashOnly"><svg class="tagIcon" aria-hidden="true" focusable="false"><use href="{{ \App\Support\Tags::sprite() }}#warning"/></svg>{{ __('Probably cash only.') }}</span>
+  @endforelse
+  </div>
+</div>
+@endif
 
 @if ($place->visited != 1)
   <div class="mysteryDot"> . </div>

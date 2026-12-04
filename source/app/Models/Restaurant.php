@@ -58,6 +58,51 @@ class Restaurant extends Model implements Place
     }
 
     /**
+     * How to pay at the restaurant, for the row of the details (doc/20-payment-methods.md): kind after kind
+     * (cards, e-money, QR payment), the methods it takes, or the tag of the kind when no method of it is known.
+     *
+     * @return Collection<int, RestaurantTag>
+     */
+    public function paymentTags(): Collection
+    {
+        $tags = $this->tagsCached()->keyBy('label');
+        $shown = new Collection;
+        foreach (RestaurantTag::PAYMENT_METHODS as $kind => $methods) {
+            $taken = array_filter(array_map(fn (string $label): ?RestaurantTag => $tags->get($label), $methods));
+            if ($taken === [] && $tags->has($kind)) {
+                $taken = [$tags->get($kind)];
+            }
+            foreach ($taken as $tag) {
+                $shown->push($tag);
+            }
+        }
+        // A payment tag that no kind lists yet (RestaurantTag::PAYMENT_METHODS) is still shown, after the others
+        $known = $shown->pluck('label')->merge(array_keys(RestaurantTag::PAYMENT_METHODS))->push(RestaurantTag::CASH_ONLY);
+
+        return $shown->concat($tags->filter(fn (RestaurantTag $tag): bool => $tag->isPayment() && ! $known->contains($tag->label))->values());
+    }
+
+    /**
+     * Was the restaurant looked up and found to take nothing but cash (the tag RestaurantTag::CASH_ONLY)? Not when
+     * it also has a way to pay: that one is shown, and wins. A restaurant nobody looked up has neither, and its
+     * details say nothing about paying.
+     */
+    public function isProbablyCashOnly(): bool
+    {
+        return $this->tagsCached()->contains('label', RestaurantTag::CASH_ONLY) && $this->paymentTags()->isEmpty();
+    }
+
+    /**
+     * The tags of the restaurant that are not about paying, as tagsCached() gives them.
+     *
+     * @return Collection<int, RestaurantTag>
+     */
+    public function otherTags(): Collection
+    {
+        return $this->tagsCached()->reject(fn (RestaurantTag $tag): bool => $tag->isPayment())->values();
+    }
+
+    /**
      * Attach the given tags (that must already exist) to the restaurant.
      * attach() just associates existing records (inserts pivot rows): http://laraveldaily.com/pivot-tables-and-many-to-many-relationships/
      *
