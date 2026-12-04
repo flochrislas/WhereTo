@@ -62,7 +62,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'tonkotsu']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'tonkotsu', 'e-money', 'QR payment', 'Suica']);
         $resto->fillCoordinatesFromString('35.658545, 139.698468');
 
         $resto = Restaurant::create([
@@ -87,7 +87,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659122, 139.698168');
 
         $resto = Restaurant::create([
@@ -112,7 +112,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'Suica', 'PayPay']);
         $resto->fillCoordinatesFromString('35.658591, 139.698608');
 
         $resto = Restaurant::create([
@@ -208,7 +208,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'fast food', 'to-go', 'visa', 'western', 'american']);
+        $resto->attachTags(['burger', 'fast food', 'to-go', 'VISA', 'western', 'american', 'credit card', 'e-money', 'QR payment', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.660876, 139.698979');
 
         $resto = Restaurant::create([
@@ -232,7 +232,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'fast food', 'to-go', 'visa', 'western', 'american']);
+        $resto->attachTags(['burger', 'fast food', 'to-go', 'credit card', 'VISA', 'western', 'american']);
         $resto->fillCoordinatesFromString('35.660390, 139.699116');
 
         $resto = Restaurant::create([
@@ -257,7 +257,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burrito', 'mexican', 'fast food', 'to-go', 'visa']);
+        $resto->attachTags(['burrito', 'mexican', 'fast food', 'to-go', 'VISA', 'credit card', 'e-money', 'QR payment', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.660199, 139.697664');
 
         $resto = Restaurant::create([
@@ -282,7 +282,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['turk', 'kebab']);
+        $resto->attachTags(['turk', 'kebab', 'cash only']);
         $resto->fillCoordinatesFromString('35.660339, 139.697128');
 
         $resto = Restaurant::create([
@@ -306,7 +306,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'to-go', 'visa', 'English menu', 'customisable dishes', 'no smoking', 'filling', 'vegetarian friendly']);
+        $resto->attachTags(['japanese curry', 'to-go', 'credit card', 'VISA', 'English menu', 'customisable dishes', 'no smoking', 'filling', 'vegetarian friendly']);
         $resto->fillCoordinatesFromString('35.657260, 139.700408');
 
         $resto = Restaurant::create([
@@ -330,7 +330,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'to-go', 'visa', 'English menu', 'customisable dishes', 'no smoking', 'filling', 'vegetarian friendly']);
+        $resto->attachTags(['japanese curry', 'to-go', 'credit card', 'VISA', 'English menu', 'customisable dishes', 'no smoking', 'filling', 'vegetarian friendly']);
         $resto->fillCoordinatesFromString('35.660804, 139.699485');
 
         $resto = Restaurant::create([
@@ -354,7 +354,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['western', 'visa']);
+        $resto->attachTags(['western', 'credit card', 'VISA']);
         $resto->fillCoordinatesFromString('35.655863, 139.700487');
 
         $resto = Restaurant::create([
@@ -379,7 +379,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pizza', 'small servings']);
+        $resto->attachTags(['pizza', 'small servings', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.658785, 139.698675');
 
         $resto = Restaurant::create([
@@ -451,7 +451,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry']);
+        $resto->attachTags(['japanese curry', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657333, 139.703654');
 
         // TODO: complete this
@@ -477,7 +477,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pizza', 'pasta', 'no smoking']);
+        $resto->attachTags(['pizza', 'pasta', 'no smoking', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.661657, 139.697616');
 
         $resto = Restaurant::create([
@@ -526,7 +526,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['maze soba', 'abura soba', 'ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['maze soba', 'abura soba', 'ramen', 'noodles', 'japanese', 'QR payment']);
         $resto->fillCoordinatesFromString('35.656633, 139.701051');
 
         $resto = Restaurant::create([
@@ -598,7 +598,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai', 'small servings']);
+        $resto->attachTags(['thai', 'small servings', 'QR payment', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655904, 139.705592');
 
         $resto = Restaurant::create([
@@ -623,7 +623,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry']);
+        $resto->attachTags(['japanese curry', 'e-money', 'QR payment', 'Suica', 'PayPay', 'au PAY', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.657147, 139.703800');
 
         $resto = Restaurant::create([
@@ -648,7 +648,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso', 'tonkotsu', 'tsukemen']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'miso', 'tonkotsu', 'tsukemen', 'QR payment']);
         $resto->fillCoordinatesFromString('35.656451, 139.700907');
 
         /* Place closed - confirmed 2017-12-26
@@ -791,7 +791,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'fast food', 'to-go', 'visa']);
+        $resto->attachTags(['burger', 'fast food', 'to-go', 'VISA', 'credit card']);
         $resto->fillCoordinatesFromString('35.659218, 139.697821');
 
         $resto = Restaurant::create([
@@ -816,7 +816,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pizza', 'pasta']);
+        $resto->attachTags(['italian', 'pizza', 'pasta', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai']);
         $resto->fillCoordinatesFromString('35.660607, 139.701990');
 
         $resto = Restaurant::create([
@@ -889,7 +889,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['soba', 'katsu', 'katsudon', 'japanese', 'fast food']);
+        $resto->attachTags(['soba', 'katsu', 'katsudon', 'japanese', 'fast food', 'e-money']);
         $resto->fillCoordinatesFromString('35.660197, 139.702519');
 
         $resto = Restaurant::create([
@@ -914,7 +914,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pizza', 'English menu', 'to-go']);
+        $resto->attachTags(['pizza', 'English menu', 'to-go', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX']);
         $resto->fillCoordinatesFromString('35.653555, 139.705145');
 
         $resto = Restaurant::create([
@@ -963,7 +963,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['indian', 'curry']);
+        $resto->attachTags(['indian', 'curry', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655285, 139.702352');
 
         $resto = Restaurant::create([
@@ -988,7 +988,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['mexican', 'to-go', 'visa', 'burrito', 'small servings', 'fast food']);
+        $resto->attachTags(['mexican', 'to-go', 'VISA', 'burrito', 'small servings', 'fast food', 'credit card', 'e-money', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.662400, 139.700988');
 
         $resto = Restaurant::create([
@@ -1013,7 +1013,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 2,
         ]);
-        $resto->attachTags(['italian', 'buffet', 'pasta']);
+        $resto->attachTags(['italian', 'buffet', 'pasta', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.655657, 139.706674');
 
         $resto = Restaurant::create([
@@ -1061,7 +1061,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai', 'gapao']);
+        $resto->attachTags(['thai', 'gapao', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655802, 139.701326');
 
         $resto = Restaurant::create([
@@ -1085,7 +1085,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['burger', 'western', 'customisable dishes']);
+        $resto->attachTags(['burger', 'western', 'customisable dishes', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'WeChat Pay']);
         $resto->fillCoordinatesFromString('35.649922, 139.707031');
 
         $resto = Restaurant::create([
@@ -1109,7 +1109,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese', 'izakaya']);
+        $resto->attachTags(['japanese', 'izakaya', 'credit card', 'e-money', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.660837, 139.698107');
 
         $resto = Restaurant::create([
@@ -1157,7 +1157,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pizza']);
+        $resto->attachTags(['italian', 'pizza', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.654004, 139.699252');
 
         $resto = Restaurant::create([
@@ -1182,7 +1182,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['sushi', 'japanese']);
+        $resto->attachTags(['sushi', 'japanese', 'credit card', 'e-money', 'QR payment', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.658972, 139.698201');
 
         $resto = Restaurant::create([
@@ -1207,7 +1207,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'to-go', 'visa', 'fast food']);
+        $resto->attachTags(['burger', 'to-go', 'VISA', 'fast food', 'credit card', 'e-money', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659356, 139.698361');
 
         $resto = Restaurant::create([
@@ -1232,7 +1232,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['western', 'american', 'mexican']);
+        $resto->attachTags(['western', 'american', 'mexican', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.662745, 139.700018');
 
         $resto = Restaurant::create([
@@ -1304,7 +1304,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'filling', 'no smoking']);
+        $resto->attachTags(['pasta', 'filling', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'Edy', 'nanaco', 'WAON']);
         $resto->fillCoordinatesFromString('35.659453, 139.699219');
 
         $resto = Restaurant::create([
@@ -1328,7 +1328,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry']);
+        $resto->attachTags(['japanese curry', 'QR payment', 'PayPay']);
         $resto->fillCoordinatesFromString('35.659436, 139.696572');
 
         $resto = Restaurant::create([
@@ -1353,7 +1353,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['mexican', 'tacos', 'all you can eat']);
+        $resto->attachTags(['mexican', 'tacos', 'all you can eat', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.662736, 139.700080');
 
         $resto = Restaurant::create([
@@ -1378,7 +1378,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry']);
+        $resto->attachTags(['japanese curry', 'cash only']);
         $resto->fillCoordinatesFromString('35.658418, 139.696488');
 
         $resto = Restaurant::create([
@@ -1426,7 +1426,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pizza']);
+        $resto->attachTags(['pizza', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.666659, 139.704900');
 
         $resto = Restaurant::create([
@@ -1450,7 +1450,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pizza', 'pasta', 'italian', 'open air space']);
+        $resto->attachTags(['pizza', 'pasta', 'italian', 'open air space', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.661357, 139.699022');
 
         $resto = Restaurant::create([
@@ -1498,7 +1498,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 2,
         ]);
-        $resto->attachTags(['mexican']);
+        $resto->attachTags(['mexican', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.650481,139.702594');
 
         $resto = Restaurant::create([
@@ -1523,7 +1523,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['omurice']);
+        $resto->attachTags(['omurice', 'QR payment']);
         $resto->fillCoordinatesFromString('35.660971, 139.698678');
 
         $resto = Restaurant::create([
@@ -1548,7 +1548,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai', 'gapao', 'green curry']);
+        $resto->attachTags(['thai', 'gapao', 'green curry', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Suica', 'iD', 'QUICPay']);
         $resto->fillCoordinatesFromString('35.657250, 139.695807');
 
         $resto = Restaurant::create([
@@ -1572,7 +1572,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pasta']);
+        $resto->attachTags(['pasta', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'Edy', 'PayPay', 'au PAY', 'WeChat Pay']);
         $resto->fillCoordinatesFromString('35.658784, 139.704118');
 
         $resto = Restaurant::create([
@@ -1597,7 +1597,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta']);
+        $resto->attachTags(['italian', 'pasta', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.660891, 139.704722');
 
         $resto = Restaurant::create([
@@ -1622,7 +1622,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta']);
+        $resto->attachTags(['italian', 'pasta', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.660612, 139.704054');
 
         $resto = Restaurant::create([
@@ -1696,7 +1696,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['soba', 'katsu', 'katsudon', 'fast food']);
+        $resto->attachTags(['soba', 'katsu', 'katsudon', 'fast food', 'e-money', 'Suica']);
         $resto->fillCoordinatesFromString('35.661508,139.696770');
 
         $resto = Restaurant::create([
@@ -1745,7 +1745,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['italian', 'pasta']);
+        $resto->attachTags(['italian', 'pasta', 'credit card', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.658462,139.703349');
 
         $resto = Restaurant::create([
@@ -1793,7 +1793,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['western', 'burger']);
+        $resto->attachTags(['western', 'burger', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.653435,139.698804');
 
         $resto = Restaurant::create([
@@ -1865,7 +1865,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['indian', 'curry', 'gapao', 'thai', 'smoking area']);
+        $resto->attachTags(['indian', 'curry', 'gapao', 'thai', 'smoking area', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659122, 139.698909');
 
         $resto = Restaurant::create([
@@ -1937,7 +1937,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'filling']);
+        $resto->attachTags(['japanese curry', 'filling', 'credit card', 'e-money', 'QR payment', 'Suica', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657186, 139.696305');
 
         $resto = Restaurant::create([
@@ -1986,7 +1986,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai', 'gapao']);
+        $resto->attachTags(['thai', 'gapao', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY']);
         $resto->fillCoordinatesFromString('35.660584, 139.707431');
 
         $resto = Restaurant::create([
@@ -2011,7 +2011,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pizza']);
+        $resto->attachTags(['italian', 'pizza', 'credit card', 'e-money', 'QR payment', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.660443, 139.707686');
 
         $resto = Restaurant::create([
@@ -2059,7 +2059,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'all you can eat']);
+        $resto->attachTags(['japanese curry', 'all you can eat', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'PayPay']);
         $resto->fillCoordinatesFromString('35.6608075,139.7061413,21');
 
         $resto = Restaurant::create([
@@ -2084,7 +2084,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['chinese', 'ramen', 'gyoza', 'dumpling', 'noodles']);
+        $resto->attachTags(['chinese', 'ramen', 'gyoza', 'dumpling', 'noodles', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.661099, 139.696842');
 
         $resto = Restaurant::create([
@@ -2108,7 +2108,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'sandwich', 'to-go', 'visa']);
+        $resto->attachTags(['burger', 'sandwich', 'to-go', 'VISA', 'credit card', 'e-money', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'Edy']);
         $resto->fillCoordinatesFromString('35.6605744,139.7053451,22');
 
         $resto = Restaurant::create([
@@ -2132,7 +2132,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese', 'English menu']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'English menu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.6609782, 139.6986629');
 
         $resto = Restaurant::create([
@@ -2157,7 +2157,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'tonkotsu', 'miso', 'japanese', 'English menu']);
+        $resto->attachTags(['ramen', 'noodles', 'tonkotsu', 'miso', 'japanese', 'English menu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.657915, 139.699472');
 
         $resto = Restaurant::create([
@@ -2229,7 +2229,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['indian', 'curry', 'all you can eat', 'vegetarian friendly']);
+        $resto->attachTags(['indian', 'curry', 'all you can eat', 'vegetarian friendly', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'PayPay', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.661124, 139.701007');
 
         $resto = Restaurant::create([
@@ -2254,7 +2254,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['curry', 'vegetarian friendly']);
+        $resto->attachTags(['curry', 'vegetarian friendly', 'QR payment', 'PayPay']);
         $resto->fillCoordinatesFromString('35.662753, 139.695291');
 
         $resto = Restaurant::create([
@@ -2279,7 +2279,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['thai', 'gapao', 'green curry']);
+        $resto->attachTags(['thai', 'gapao', 'green curry', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.660501, 139.699428');
 
         $resto = Restaurant::create([
@@ -2304,7 +2304,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['vietnamese']);
+        $resto->attachTags(['vietnamese', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Suica', 'iD', 'QUICPay', 'PayPay', 'Rakuten Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.656229, 139.700786');
 
         $resto = Restaurant::create([
@@ -2329,7 +2329,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['japanese curry', 'filling']);
+        $resto->attachTags(['japanese curry', 'filling', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.658675, 139.699079');
 
         $resto = Restaurant::create([
@@ -2353,7 +2353,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'filling', 'japanese', 'English menu', 'tonkotsu']);
+        $resto->attachTags(['ramen', 'filling', 'japanese', 'English menu', 'tonkotsu', 'cash only']);
         $resto->fillCoordinatesFromString('35.658967, 139.699456');
 
         $resto = Restaurant::create([
@@ -2378,7 +2378,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'smoking allowed', 'visa']);
+        $resto->attachTags(['pasta', 'smoking allowed', 'VISA', 'credit card', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.659822, 139.703296');
 
         $resto = Restaurant::create([
@@ -2403,7 +2403,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta', 'buffet']);
+        $resto->attachTags(['italian', 'pasta', 'buffet', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'PayPay']);
         $resto->fillCoordinatesFromString('35.658051, 139.699532');
 
         $resto = Restaurant::create([
@@ -2427,7 +2427,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta', 'pizza', 'open air space', 'smoking allowed', 'visa']);
+        $resto->attachTags(['italian', 'pasta', 'pizza', 'open air space', 'smoking allowed', 'VISA', 'credit card', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657738, 139.698912');
 
         $resto = Restaurant::create([
@@ -2451,7 +2451,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'western', 'american', 'to-go', 'visa']);
+        $resto->attachTags(['burger', 'western', 'american', 'to-go', 'credit card', 'VISA']);
         $resto->fillCoordinatesFromString('35.659714, 139.700917');
 
         $resto = Restaurant::create([
@@ -2644,7 +2644,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['teishoku', 'western', 'menu with calories', 'all you can drink', 'smoking area', 'visa']);
+        $resto->attachTags(['teishoku', 'western', 'menu with calories', 'all you can drink', 'smoking area', 'VISA', 'credit card', 'e-money', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.657678, 139.696085');
 
         $resto = Restaurant::create([
@@ -2668,7 +2668,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta', 'pizza']);
+        $resto->attachTags(['italian', 'pasta', 'pizza', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.655717, 139.700077');
 
         $resto = Restaurant::create([
@@ -2692,7 +2692,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.657297, 139.697979');
 
         $resto = Restaurant::create([
@@ -2740,7 +2740,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['sushi', 'japanese', 'English menu']);
+        $resto->attachTags(['sushi', 'japanese', 'English menu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.658616, 139.698996');
 
         $resto = Restaurant::create([
@@ -2859,7 +2859,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['gyoza']);
+        $resto->attachTags(['gyoza', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.658131, 139.696500');
 
         $resto = Restaurant::create([
@@ -2883,7 +2883,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.660200, 139.699393');
 
         $resto = Restaurant::create([
@@ -2908,7 +2908,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['sushi', 'japanese', 'English menu']);
+        $resto->attachTags(['sushi', 'japanese', 'English menu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.661094, 139.696603');
 
         $resto = Restaurant::create([
@@ -2933,7 +2933,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['french', 'cafe', 'bakery', 'sandwich', 'croque-monsieur']);
+        $resto->attachTags(['french', 'cafe', 'bakery', 'sandwich', 'croque-monsieur', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.660864, 139.696779');
 
         $resto = Restaurant::create([
@@ -2958,7 +2958,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['noodles', 'fast food', 'gyoza']);
+        $resto->attachTags(['noodles', 'fast food', 'gyoza', 'e-money', 'QR payment']);
         $resto->fillCoordinatesFromString('35.658397, 139.696745');
 
         $resto = Restaurant::create([
@@ -2983,7 +2983,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['grill', 'burger']);
+        $resto->attachTags(['grill', 'burger', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY', 'd-barai', 'WeChat Pay']);
         $resto->fillCoordinatesFromString('35.665622, 139.704725');
 
         $resto = Restaurant::create([
@@ -3007,7 +3007,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['cafe', 'sandwich', 'to-go']);
+        $resto->attachTags(['cafe', 'sandwich', 'to-go', 'e-money', 'QR payment']);
         $resto->fillCoordinatesFromString('35.658116, 139.698004');
 
         $resto = Restaurant::create([
@@ -3055,7 +3055,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'japanese', 'e-money', 'QR payment', 'Suica', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.657856, 139.696602');
 
         $resto = Restaurant::create([
@@ -3104,7 +3104,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'tantanmen', 'English menu']);
+        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'tantanmen', 'English menu', 'cash only']);
         $resto->fillCoordinatesFromString('35.655730, 139.693535');
 
         $resto = Restaurant::create([
@@ -3153,7 +3153,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'japanese']);
+        $resto->attachTags(['ramen', 'tsukemen', 'noodles', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.657712, 139.696492');
 
         $resto = Restaurant::create([
@@ -3178,7 +3178,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['noodles', 'ramen', 'wantanmen']);
+        $resto->attachTags(['noodles', 'ramen', 'wantanmen', 'cash only']);
         $resto->fillCoordinatesFromString('35.655086, 139.699391');
 
         $resto = Restaurant::create([
@@ -3226,7 +3226,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['indian', 'curry', 'gapao']);
+        $resto->attachTags(['indian', 'curry', 'gapao', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY', 'd-barai']);
         $resto->fillCoordinatesFromString('35.656507, 139.700950');
 
         $resto = Restaurant::create([
@@ -3250,7 +3250,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'gyoza', 'filling']);
+        $resto->attachTags(['ramen', 'noodles', 'gyoza', 'filling', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'Suica', 'PayPay', 'd-barai']);
         $resto->fillCoordinatesFromString('35.658670, 139.698520');
 
         $resto = Restaurant::create([
@@ -3323,7 +3323,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['cafe', 'sandwich', 'small servings', 'smoking area', 'to-go', 'English menu', 'visa']);
+        $resto->attachTags(['cafe', 'sandwich', 'small servings', 'smoking area', 'to-go', 'English menu', 'VISA', 'credit card', 'QR payment', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659256, 139.697918');
 
         $resto = Restaurant::create([
@@ -3348,7 +3348,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['mexican', 'sandwich', 'to-go', 'no smoking', 'English menu', 'cafe', 'bar']);
+        $resto->attachTags(['mexican', 'sandwich', 'to-go', 'no smoking', 'English menu', 'cafe', 'bar', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.653342, 139.704487');
 
         $resto = Restaurant::create([
@@ -3373,7 +3373,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['indian', 'curry', 'smoking allowed', 'to-go', 'English menu', 'vegetarian friendly']);
+        $resto->attachTags(['indian', 'curry', 'smoking allowed', 'to-go', 'English menu', 'vegetarian friendly', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX']);
         $resto->fillCoordinatesFromString('35.653319, 139.704687');
 
         $resto = Restaurant::create([
@@ -3421,7 +3421,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['thai', 'green curry', 'gapao']);
+        $resto->attachTags(['thai', 'green curry', 'gapao', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.655726, 139.697950');
 
         $resto = Restaurant::create([
@@ -3494,7 +3494,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['thai', 'gapao', 'green curry', 'no smoking']);
+        $resto->attachTags(['thai', 'gapao', 'green curry', 'no smoking', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX']);
         $resto->fillCoordinatesFromString('35.656122, 139.700537');
 
         $resto = Restaurant::create([
@@ -3519,7 +3519,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'katsu', 'japanese curry', 'smoking allowed', 'taco rice', 'bar']);
+        $resto->attachTags(['pasta', 'katsu', 'japanese curry', 'smoking allowed', 'taco rice', 'bar', 'credit card', 'e-money', 'QR payment', 'PayPay', 'd-barai']);
         $resto->fillCoordinatesFromString('35.656484, 139.701585');
 
         $resto = Restaurant::create([
@@ -3593,7 +3593,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta', 'no smoking']);
+        $resto->attachTags(['italian', 'pasta', 'no smoking', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.656787, 139.700843');
 
         $resto = Restaurant::create([
@@ -3618,7 +3618,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pizza', 'pasta', 'no smoking']);
+        $resto->attachTags(['italian', 'pizza', 'pasta', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'Edy', 'nanaco', 'WAON', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655713, 139.704509');
 
         $resto = Restaurant::create([
@@ -3642,7 +3642,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['izakaya', 'teishoku', 'karaage', 'taco rice']);
+        $resto->attachTags(['izakaya', 'teishoku', 'karaage', 'taco rice', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.656264, 139.701139');
 
         $resto = Restaurant::create([
@@ -3810,7 +3810,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['burger', 'open air space', 'to-go']);
+        $resto->attachTags(['burger', 'open air space', 'to-go', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657511, 139.702939');
 
         $resto = Restaurant::create([
@@ -3834,7 +3834,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pizza', 'customisable dishes', 'open air space', 'no smoking', 'visa', 'vegetarian friendly']);
+        $resto->attachTags(['pizza', 'customisable dishes', 'open air space', 'no smoking', 'credit card', 'VISA', 'vegetarian friendly']);
         $resto->fillCoordinatesFromString('35.657298, 139.702978');
 
         $resto = Restaurant::create([
@@ -3882,7 +3882,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['meat']);
+        $resto->attachTags(['meat', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON']);
         $resto->fillCoordinatesFromString('35.655981, 139.700456');
 
         $resto = Restaurant::create([
@@ -3906,7 +3906,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'English menu', 'smoking area', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'English menu', 'smoking area', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.653149, 139.694405');
 
         $resto = Restaurant::create([
@@ -3930,7 +3930,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['katsu', 'meat', 'English menu', 'no smoking']);
+        $resto->attachTags(['katsu', 'meat', 'English menu', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'PayPay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.657257, 139.696205');
 
         $resto = Restaurant::create([
@@ -3980,7 +3980,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['teppanyaki', 'meat', 'okonomiyaki', 'no smoking', 'English menu']);
+        $resto->attachTags(['teppanyaki', 'meat', 'okonomiyaki', 'no smoking', 'English menu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.657040, 139.703559');
 
         $resto = Restaurant::create([
@@ -4076,7 +4076,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['meat', 'no smoking', 'small servings']);
+        $resto->attachTags(['meat', 'no smoking', 'small servings', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.656970, 139.703485');
 
         $resto = Restaurant::create([
@@ -4101,7 +4101,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['indian', 'curry', 'smoking allowed', 'English menu']);
+        $resto->attachTags(['indian', 'curry', 'smoking allowed', 'English menu', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'PayPay', 'au PAY', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659644, 139.703863');
 
         $resto = Restaurant::create([
@@ -4197,7 +4197,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pizza', 'pasta', 'no smoking']);
+        $resto->attachTags(['italian', 'pizza', 'pasta', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY', 'd-barai', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.660185, 139.699564');
 
         $resto = Restaurant::create([
@@ -4246,7 +4246,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['katsu', 'katsudon', 'no smoking']);
+        $resto->attachTags(['katsu', 'katsudon', 'no smoking', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay']);
         $resto->fillCoordinatesFromString('35.658049, 139.699230');
 
         $resto = Restaurant::create([
@@ -4258,7 +4258,7 @@ class RestaurantsTableSeeder extends Seeder
             'type' => 'Gyukatsu',
             'lunch_price' => 1750,
             'points' => 'Decent deep fried beef.',
-            'experience' => 'Small cosy place on the basement floor. Counter and tables. Must pay in cash upfront, choosing within 4 or 5 different sets. I tried the cheapest 1750 yen set that includes 150g of deep fried beef, different sauces, cabbage, potato salad, bowl of rice (1 free refill) and miso soup. The beef is kind of raw, so you can put your slices on a small individual hot plate in front of you. I enjoyed my meal, it was quite good. The beef is of good quality, fat and kind of melting in your mouth.',
+            'experience' => 'Small cosy place on the basement floor. Counter and tables. Must pay upfront (in cash, back in 2018), choosing within 4 or 5 different sets. I tried the cheapest 1750 yen set that includes 150g of deep fried beef, different sauces, cabbage, potato salad, bowl of rice (1 free refill) and miso soup. The beef is kind of raw, so you can put your slices on a small individual hot plate in front of you. I enjoyed my meal, it was quite good. The beef is of good quality, fat and kind of melting in your mouth.',
             'visited' => true,
             'visit_date' => '2018-10-22 13:00:00',
             'google_maps_link' => 'https://www.google.com/maps/place/Gyukatsu+Motomura/@35.6586979,139.7016605,17z/data=!4m5!3m4!1s0x60188b5978424ac1:0x52e9ab4fbb69301f!8m2!3d35.6596472!4d139.7041266',
@@ -4270,7 +4270,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['katsu', 'meat', 'English menu', 'no smoking']);
+        $resto->attachTags(['katsu', 'meat', 'English menu', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'UnionPay', 'Suica', 'PayPay', 'au PAY', 'd-barai', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.659706, 139.704094');
 
         $resto = Restaurant::create([
@@ -4294,7 +4294,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['bakery', 'sandwich']);
+        $resto->attachTags(['bakery', 'sandwich', 'credit card', 'e-money', 'QR payment', 'JCB', 'Suica']);
         $resto->fillCoordinatesFromString('35.658740, 139.699925');
 
         $resto = Restaurant::create([
@@ -4319,7 +4319,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['falafel', 'vegetarian friendly', 'English menu', 'no smoking']);
+        $resto->attachTags(['falafel', 'vegetarian friendly', 'English menu', 'no smoking', 'credit card', 'QR payment', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.657146, 139.690795');
 
         $resto = Restaurant::create([
@@ -4344,7 +4344,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['chinese', 'dumpling', 'gyoza', 'English menu', 'no smoking', 'noodles']);
+        $resto->attachTags(['chinese', 'dumpling', 'gyoza', 'English menu', 'no smoking', 'noodles', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy']);
         $resto->fillCoordinatesFromString('35.657082, 139.703472');
 
         $resto = Restaurant::create([
@@ -4393,7 +4393,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['soba', 'English menu', 'no smoking']);
+        $resto->attachTags(['soba', 'English menu', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657502, 139.703012');
 
         $resto = Restaurant::create([
@@ -4489,7 +4489,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'no smoking', 'English menu', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'no smoking', 'English menu', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.657603, 139.695906');
 
         $resto = Restaurant::create([
@@ -4514,7 +4514,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'no smoking', 'English menu', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'no smoking', 'English menu', 'japanese', 'e-money', 'Suica', 'nanaco']);
         $resto->fillCoordinatesFromString('35.656154, 139.695443');
 
         $resto = Restaurant::create([
@@ -4563,7 +4563,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'fast food', 'western']);
+        $resto->attachTags(['burger', 'fast food', 'western', 'QR payment', 'PayPay']);
         $resto->fillCoordinatesFromString('35.659932, 139.702090');
 
         $resto = Restaurant::create([
@@ -4659,7 +4659,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'no smoking']);
+        $resto->attachTags(['burger', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'Suica', 'QUICPay', 'nanaco', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655578, 139.709898');
 
         $resto = Restaurant::create([
@@ -4732,7 +4732,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['cafe', 'smoking allowed', 'small servings']);
+        $resto->attachTags(['cafe', 'smoking allowed', 'small servings', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.657415, 139.705371');
 
         $resto = Restaurant::create([
@@ -4757,7 +4757,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['noodles', 'ramen', 'japanese']);
+        $resto->attachTags(['noodles', 'ramen', 'japanese', 'e-money', 'QR payment', 'Suica', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.658927, 139.698365');
 
         $resto = Restaurant::create([
@@ -4782,7 +4782,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['noodles', 'ramen', 'miso', 'japanese']);
+        $resto->attachTags(['noodles', 'ramen', 'miso', 'japanese', 'credit card', 'e-money', 'QR payment']);
         $resto->fillCoordinatesFromString('35.659068, 139.698397');
 
         $resto = Restaurant::create([
@@ -4806,7 +4806,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['curry', 'pasta', 'teishoku', 'meat', 'pizza']);
+        $resto->attachTags(['curry', 'pasta', 'teishoku', 'meat', 'pizza', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.657885, 139.696650');
 
         $resto = Restaurant::create([
@@ -4855,7 +4855,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['pasta', 'hamburg', 'omurice', 'curry', 'smoking area', 'English menu', 'teishoku', 'bar']);
+        $resto->attachTags(['pasta', 'hamburg', 'omurice', 'curry', 'smoking area', 'English menu', 'teishoku', 'bar', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.658232, 139.699348');
 
         $resto = Restaurant::create([
@@ -4879,7 +4879,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['italian', 'pasta']);
+        $resto->attachTags(['italian', 'pasta', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.657577, 139.699157');
 
         $resto = Restaurant::create([
@@ -4928,7 +4928,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['japanese curry', 'curry', 'bar']);
+        $resto->attachTags(['japanese curry', 'curry', 'bar', 'credit card', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.660200, 139.696471');
 
         $resto = Restaurant::create([
@@ -4953,7 +4953,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burger', 'to-go', 'western', 'american', 'English menu']);
+        $resto->attachTags(['burger', 'to-go', 'western', 'american', 'English menu', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON']);
         $resto->fillCoordinatesFromString('35.657682, 139.704761');
 
         $resto = Restaurant::create([
@@ -5098,7 +5098,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['curry', 'sandwich']);
+        $resto->attachTags(['curry', 'sandwich', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.662427, 139.697371');
 
         $resto = Restaurant::create([
@@ -5147,7 +5147,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['curry', 'no smoking']);
+        $resto->attachTags(['curry', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.655858, 139.698378');
 
         $resto = Restaurant::create([
@@ -5171,7 +5171,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['noodles', 'tsukemen']);
+        $resto->attachTags(['noodles', 'tsukemen', 'cash only']);
         $resto->fillCoordinatesFromString('35.657175, 139.703850');
 
         $resto = Restaurant::create([
@@ -5291,7 +5291,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles']);
+        $resto->attachTags(['ramen', 'noodles', 'cash only']);
         $resto->fillCoordinatesFromString('35.655411, 139.695988');
 
         $resto = Restaurant::create([
@@ -5316,7 +5316,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['izakaya', 'teishoku', 'katsu']);
+        $resto->attachTags(['izakaya', 'teishoku', 'katsu', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'PayPay', 'au PAY', 'd-barai']);
         $resto->fillCoordinatesFromString('35.656076, 139.701500');
 
         $resto = Restaurant::create([
@@ -5340,7 +5340,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles']);
+        $resto->attachTags(['ramen', 'noodles', 'cash only']);
         $resto->fillCoordinatesFromString('35.659075, 139.696878');
 
         $resto = Restaurant::create([
@@ -5389,7 +5389,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'no smoking', 'visa', 'vegetarian friendly']);
+        $resto->attachTags(['pasta', 'no smoking', 'VISA', 'vegetarian friendly', 'credit card', 'e-money', 'QR payment', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.659573, 139.697730');
 
         $resto = Restaurant::create([
@@ -5438,7 +5438,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu', 'bar']);
+        $resto->attachTags(['pasta', 'meat', 'vegetarian friendly', 'English menu', 'bar', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'Edy', 'WAON', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.660059, 139.697676');
 
         $resto = Restaurant::create([
@@ -5463,7 +5463,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['african', 'curry', 'kebab', 'taco rice', 'vegetarian friendly']);
+        $resto->attachTags(['african', 'curry', 'kebab', 'taco rice', 'vegetarian friendly', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'UnionPay', 'PayPay', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.660703, 139.705117');
 
         $resto = Restaurant::create([
@@ -5488,7 +5488,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['ramen', 'noodles', 'miso', 'filling', 'japanese']);
+        $resto->attachTags(['ramen', 'noodles', 'miso', 'filling', 'japanese', 'cash only']);
         $resto->fillCoordinatesFromString('35.663035, 139.697177');
 
         $resto = Restaurant::create([
@@ -5537,7 +5537,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['thai', 'gapao', 'smoking area', 'English menu']);
+        $resto->attachTags(['thai', 'gapao', 'smoking area', 'English menu', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners']);
         $resto->fillCoordinatesFromString('35.659001, 139.697995');
 
         $resto = Restaurant::create([
@@ -5586,7 +5586,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['cafe', 'italian', 'smoking allowed']);
+        $resto->attachTags(['cafe', 'italian', 'smoking allowed', 'cash only']);
         $resto->fillCoordinatesFromString('35.662126, 139.699524');
 
         $resto = Restaurant::create([
@@ -5635,7 +5635,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['cafe', 'no smoking', 'English menu']);
+        $resto->attachTags(['cafe', 'no smoking', 'English menu', 'credit card', 'e-money', 'QR payment', 'Suica']);
         $resto->fillCoordinatesFromString('35.663817, 139.699896');
 
         // ///////////////////////////////////////////////////////////////////////////// TO doublecheck maybe
@@ -5711,7 +5711,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 2,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'italian', 'western', 'smoking area']);
+        $resto->attachTags(['pasta', 'italian', 'western', 'smoking area', 'credit card', 'e-money', 'QR payment', 'AMEX', 'PayPay', 'Rakuten Pay']);
         $resto->fillCoordinatesFromString('35.659996, 139.698089');
 
         $resto = Restaurant::create([
@@ -5735,7 +5735,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['pasta', 'burger', 'western', 'smoking area', 'bar']);
+        $resto->attachTags(['pasta', 'burger', 'western', 'smoking area', 'bar', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'PayPay', 'au PAY', 'd-barai', 'Rakuten Pay', 'WeChat Pay', 'Alipay']);
         $resto->fillCoordinatesFromString('35.659790, 139.697697');
 
         $resto = Restaurant::create([
@@ -5784,7 +5784,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['curry', 'smoking allowed']);
+        $resto->attachTags(['curry', 'smoking allowed', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'iD', 'PayPay']);
         $resto->fillCoordinatesFromString('35.655351, 139.696264');
 
         $resto = Restaurant::create([
@@ -5809,7 +5809,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['indian', 'curry', 'no smoking']);
+        $resto->attachTags(['indian', 'curry', 'no smoking', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'UnionPay', 'Suica', 'iD', 'QUICPay', 'Edy', 'nanaco', 'WAON', 'PayPay', 'd-barai']);
         $resto->fillCoordinatesFromString('35.663766, 139.702333');
 
         $resto = Restaurant::create([
@@ -5858,7 +5858,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 0,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['burger', 'to-go']);
+        $resto->attachTags(['burger', 'to-go', 'credit card', 'e-money', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'iD', 'QUICPay', 'PayPay']);
         $resto->fillCoordinatesFromString('35.666205, 139.704710');
 
         $resto = Restaurant::create([
@@ -5883,7 +5883,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 0,
         ]);
-        $resto->attachTags(['burrito', 'vegetarian friendly', 'English menu', 'filling']);
+        $resto->attachTags(['burrito', 'vegetarian friendly', 'English menu', 'filling', 'credit card', 'QR payment', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'PayPay']);
         $resto->fillCoordinatesFromString('35.661473, 139.696902');
 
         $resto = Restaurant::create([
@@ -5957,7 +5957,7 @@ class RestaurantsTableSeeder extends Seeder
             'score_price' => 1,
             'score_date' => 1,
         ]);
-        $resto->attachTags(['western', 'omurice', 'no smoking']);
+        $resto->attachTags(['western', 'omurice', 'no smoking', 'credit card', 'e-money', 'VISA', 'Mastercard', 'JCB', 'AMEX', 'Diners', 'Suica', 'QUICPay']);
         $resto->fillCoordinatesFromString('35.659966, 139.704420');
 
         $resto = Restaurant::create([

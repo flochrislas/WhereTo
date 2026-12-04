@@ -75,6 +75,8 @@ https://autoprefixer.github.io/
     --tag-bg-60: #6C80DB; /* purple */
     --tag-border-60: #98A7EA;
     --tag-bg-40: #3BA1C3; /* blue 2 */
+    --tag-bg-25: #DE8A33; /* deep amber */
+    --tag-bg-20: #E3B13A; /* gold */
 }
 
 /* Light theme: same hues, dark enough to read on a light background.
@@ -721,6 +723,16 @@ td {
   --chip: var(--tag-bg-40);
 }
 
+.tagType25 {
+  /* deep amber: the kinds of payment, in the cloud */
+  --chip: var(--tag-bg-25);
+}
+
+.tagType20 {
+  /* gold: the payment methods, in the details of a place */
+  --chip: var(--tag-bg-20);
+}
+
 /* Palette picker */
 /* http://www.paletton.com/#uid=53p0u0knbGWcNSPiwMKr+Bny4to */
 
@@ -973,6 +985,19 @@ td {
 .detail .tag {
   margin: .18rem .15rem;
   padding: .65rem .67rem;
+  font-size: .75rem;
+}
+
+/* A tag that is plain text (the standalone page of a place, a payment method in the details) does nothing when
+   pressed: no hand over it */
+span.tag {
+  cursor: default;
+}
+
+/* An open restaurant without any payment method on Tabelog (details.blade.php): a discreet warning, in the orange
+   of the theme, the size of the tags beside it */
+.detail .cashOnly {
+  color: var(--color-orange);
   font-size: .75rem;
 }
 

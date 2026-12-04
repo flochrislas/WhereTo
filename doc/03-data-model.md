@@ -23,7 +23,7 @@ The score scales are documented as tooltips in `restaurants/details.blade.php`.
 
 ### Tags
 
-`restaurant_tags`, `store_tags`, `bar_tags`, `karaoke_tags` all have `id`, timestamps, `label` (string, used as the search key), `type` (unsigned int, drives the tag colour in the UI through the `tagTypeNN` CSS class and the sort order of the tag cloud) and `weight` (unsigned int, secondary sort order). Higher `type` and `weight` are listed first.
+`restaurant_tags`, `store_tags`, `bar_tags`, `karaoke_tags` all have `id`, timestamps, `label` (string, used as the search key), `type` (unsigned int, drives the tag colour in the UI through the `tagTypeNN` CSS class and the sort order of the tag cloud) and `weight` (unsigned int, secondary sort order). Higher `type` and `weight` are listed first. The restaurant types: 100 dishes, 80 cuisines, 60 features, 40 kinds of place, 25 kinds of payment (`RestaurantTag::PAYMENT_KIND`), 20 payment methods (`RestaurantTag::PAYMENT`, in the details of a place only, not in the tag cloud; doc 20).
 
 Pivot tables `restaurant_restaurant_tag`, `store_store_tag`, `bar_bar_tag`, `karaoke_karaoke_tag` hold the two foreign keys (`foreignId()->constrained()->cascadeOnDelete()`) and no primary key or timestamps.
 
