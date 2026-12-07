@@ -745,7 +745,9 @@ function restoreState() {
   setOrderBy(["distance", "ratings", "cost"].includes(orderBy) ? orderBy : DEFAULT_ORDER_BY);
   let selected = false;
   (params.get("tags") || "").split(",").forEach(label => {
-    const tag = findFilterTag(label.trim());
+    // "visa" was a tag of the filter until the payment methods came (doc/20-payment-methods.md): an address
+    // shared before then keeps its meaning, as near as the filter now allows
+    const tag = findFilterTag(label.trim() === "visa" ? "credit card" : label.trim());
     if (tag) {
       // As moveTag does, without a search per tag: the caller searches once
       getSelectedTagsDiv().appendChild(tag);

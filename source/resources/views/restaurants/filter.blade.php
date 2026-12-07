@@ -31,6 +31,8 @@
 <!-- showing available tags -->
 <div id="tags" role="group" aria-label="{{ __('Available tags') }}">
   @foreach ($tags as $restaurantTag)
+      {{-- The payment methods are too many for the cloud: the three kinds of payment stand for them --}}
+      @continue (! $restaurantTag->inFilter())
       <x-tag :tag="$restaurantTag" use="filter" />
   @endforeach
 </div>

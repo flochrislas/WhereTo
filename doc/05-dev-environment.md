@@ -105,6 +105,8 @@ Dependabot (`.github/dependabot.yml`) opens a weekly pull request for Composer a
 | `Unit/PlaceSearchTest` | distance computation and sorting, position fallback to the station, cache keys per kind and parameters |
 | `Unit/RestaurantTagTest` | tag creation |
 | `Unit/SuggestionControllerTest` | lunch-time window in Tokyo time |
+| `Feature/PaymentTagsTest` | the payment tags (doc 20): the three kinds of payment last in the tag cloud and the methods left out of it, the row of a place (the methods, or the kind when none is known), "Probably cash only." for a place tagged `cash only`, no row for a place that was not looked up |
+| `Architecture/PaymentSeedersTest` | the tags of the restaurants seeder: every label is a seeded tag (but for a short list of words kept for a tag to come), a payment method comes with its kind, `cash only` comes alone |
 | `Feature/PlacesTest` | per place type: filter page, results by distance, AND tag filter, details fragment and standalone page, 404; restaurant ratings and cost order; home page; `/login` and `/admin` are 404 |
 | `Feature/SuggestionTest` | empty outside lunch time, suggestion with link at lunch time |
 | `Feature/LocaleTest` | the languages (`12-multilingual-ui.md`): English URLs unchanged, `/ja` pages in Japanese with `lang`, `og:locale`, translated strings, `aria-label`s and tags (`data-tag` English), place content in `lang="en"`, the switch link is the twin page, `hreflang` on the home and filter pages, Japanese place pages `noindex`, the indexing rule with Japanese content |

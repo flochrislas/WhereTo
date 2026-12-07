@@ -50,7 +50,7 @@ class PlacesTest extends TestCase
     private function seedTwo(string $model, string $tagModel): void
     {
         $tagModel::create(['label' => 'a', 'type' => 10, 'weight' => 1]);
-        $tagModel::create(['label' => 'b', 'type' => 20, 'weight' => 1]);
+        $tagModel::create(['label' => 'b', 'type' => 30, 'weight' => 1]);
         $near = $model::create(['name' => 'Near one', 'type' => 'T', 'lat' => 35.6586, 'lon' => 139.7016, 'points' => 'near', 'lunch_price' => 1200, 'score_lunch' => 1, 'score_food' => 1, 'score_place' => 1, 'score' => 1]);
         $far = $model::create(['name' => 'Far one', 'type' => 'T', 'lat' => 35.6700, 'lon' => 139.7100, 'points' => 'far', 'lunch_price' => 800, 'score_lunch' => 3, 'score_food' => 3, 'score_place' => 3, 'score' => 3]);
         $near->attachTags(['a', 'b']);
@@ -70,7 +70,7 @@ class PlacesTest extends TestCase
     {
         $this->seedTwo($model, $tagModel);
         $near = $model::where('name', 'Near one')->firstOrFail();
-        $this->get("/$plural")->assertOk()->assertSee('tagType10')->assertSee('tagType20')
+        $this->get("/$plural")->assertOk()->assertSee('tagType10')->assertSee('tagType30')
             // Tags are real buttons with a pressed state, the results div is a live region
             ->assertSee('<button type="button" class="tag tagType10"', false)
             ->assertSee('aria-pressed="false"', false)

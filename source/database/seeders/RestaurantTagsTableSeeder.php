@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Type column is mostly for color in the UI, showing tags about countries or features in different colors.
  * The higher the number, the most important that category/type might be for the users (can be used in ORDER BY)
+ * The types: 100 dishes, 80 countries, 60 features, 40 kinds of place, 25 kinds of payment (RestaurantTag::PAYMENT_KIND),
+ * 20 payment methods (RestaurantTag::PAYMENT, not in the tag cloud)
  * The weight  column is to be able to give more importance to some tags (can be used in ORDER BY)
  */
 class RestaurantTagsTableSeeder extends Seeder
@@ -165,11 +167,6 @@ class RestaurantTagsTableSeeder extends Seeder
             'weight' => '100',
         ]);
 
-        RestaurantTag::create([
-            'label' => 'visa',
-            'type' => '60',
-            'weight' => '100',
-        ]);
         RestaurantTag::create([
             'label' => 'to-go',
             'type' => '60',
@@ -512,6 +509,147 @@ class RestaurantTagsTableSeeder extends Seeder
             'label' => 'organic',
             'type' => '100',
             'weight' => '0',
+        ]);
+
+        /******************************************/
+        /*             PAYMENT METHODS */
+        /******************************************/
+        // From the 支払い方法 of Tabelog (doc/20-payment-methods.md). First the three kinds of payment (type
+        // RestaurantTag::PAYMENT_KIND, the ones of the tag cloud), then the methods (type RestaurantTag::PAYMENT, shown
+        // in the details of a place only): the card brands, the e-money and the QR payments. Each has its own weight:
+        // tags seeded in the same second tie on created_at, and the order must not change from one seeding to the next
+        RestaurantTag::create([
+            'label' => 'credit card',
+            'type' => RestaurantTag::PAYMENT_KIND,
+            'weight' => 3,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'e-money',
+            'type' => RestaurantTag::PAYMENT_KIND,
+            'weight' => 2,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'QR payment',
+            'type' => RestaurantTag::PAYMENT_KIND,
+            'weight' => 1,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'VISA',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 18,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Mastercard',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 17,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'JCB',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 16,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'AMEX',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 15,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Diners',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 14,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'UnionPay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 13,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Suica',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 12,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'iD',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 11,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'QUICPay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 10,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Edy',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 9,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'nanaco',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 8,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'WAON',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 7,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'PayPay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 6,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'au PAY',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 5,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'd-barai',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 4,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Rakuten Pay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 3,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'WeChat Pay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 2,
+        ]);
+
+        RestaurantTag::create([
+            'label' => 'Alipay',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 1,
+        ]);
+
+        // Looked up, and nothing but cash: the details say "Probably cash only." instead of showing this tag
+        RestaurantTag::create([
+            // RestaurantTag::CASH_ONLY, written out: the tests read the labels of this file as text
+            'label' => 'cash only',
+            'type' => RestaurantTag::PAYMENT,
+            'weight' => 0,
         ]);
 
     }
