@@ -12,7 +12,7 @@ const ok = () => ({ status: 0, stdout: 'No syntax errors', stderr: '' });
 
 // A workspace: fixtures copied to a temporary folder (the karaoke fixture stands in for the stores
 // and the bars, which have no fixture), a reports folder, a server on a free port.
-async function workspace({ run = ok, write } = {}) {
+async function workspace({ run = ok, write, lookup } = {}) {
     const dir = mkdtempSync(join(tmpdir(), 'freshness-'));
     const seedersDir = join(dir, 'seeders');
     const reportsDir = join(dir, 'reports');
@@ -21,7 +21,7 @@ async function workspace({ run = ok, write } = {}) {
     mkdirSync(reportsDir);
     const pageFile = join(dir, 'index.html');
     writeFileSync(pageFile, '<!doctype html><title>editor</title>');
-    const server = createEditorServer({ seedersDir, reportsDir, repoRoot: dir, run, pageFile, ...(write ? { write } : {}) });
+    const server = createEditorServer({ seedersDir, reportsDir, repoRoot: dir, run, pageFile, ...(write ? { write } : {}), ...(lookup ? { lookup } : {}) });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const base = `http://127.0.0.1:${server.address().port}`;
     after(() => server.close());
@@ -332,4 +332,20 @@ test('a php -l failure leaves the seeder as it was, for a new place and for a re
     assert.equal((await ws.api('/api/places/restaurants', { method: 'POST', body: { revision: ws.revision(), ...NEW_PLACE } })).status, 400);
     assert.equal((await ws.api('/api/places/restaurants/2', { method: 'DELETE', body: { revision: ws.revision(), name: 'Go Go Curry' } })).status, 400);
     assert.equal(readFileSync(ws.seederFile, 'utf8'), before);
+});
+
+test('autofill hands the links of the form to the lookup and writes nothing', async () => {
+    const asked = [];
+    const lookup = async (links) => { asked.push(links); return { fields: { name_ja: { value: '店', source: 'Tabelog' } }, lat: 35.6, lon: 139.7, coordinatesSource: 'Google Maps', tags: null, notes: [] }; };
+    const ws = await workspace({ lookup });
+    const before = ws.revision();
+    const { status, body } = await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', google_maps_link: ' https://www.google.com/maps/place/A ', tabelog_link: null, tags: ['ramen'] } });
+    assert.equal(status, 200);
+    assert.equal(body.fields.name_ja.value, '店');
+    assert.deepEqual(asked, [{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/A', tabelogLink: '', tags: ['ramen'] }]);
+    assert.equal(ws.revision(), before);
+    assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants' } })).status, 400);
+    assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'hotels', tabelog_link: 'https://tabelog.com/x/' } })).status, 400);
+    assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', tabelog_link: 'https://tabelog.com/x/', tags: 'ramen' } })).status, 400);
+    assert.equal(asked.length, 1);
 });

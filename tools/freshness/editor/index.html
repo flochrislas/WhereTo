@@ -44,6 +44,8 @@
   #newPlace { margin: 12px 0; padding: 10px 12px; background: #1f2a24; border: 1px solid #3a5a48; border-radius: 4px; }
   #newPlace h2 { font-size: 15px; margin: 0 0 8px; }
   .actions { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+  .autofill { margin: 6px 0 0; font-size: 12px; color: #bdbdc7; white-space: pre-line; }
+  .autofill:empty { display: none; }
 </style>
 </head>
 <body>
@@ -73,8 +75,9 @@
 // types: the type of each key, from the server (one table for both sides); saving: per kind, the
 // chain of saves; generation: per kind, bumped on a 409 so the saves queued before it are dropped;
 // lost: the edits dropped that way, to show; added: per place id, the keys added to its form, unsaved.
-// templates: per kind, the keys of the form of a new place.
-const state = { places: [], revisions: {}, keys: {}, templates: {}, types: {}, report: null, open: null, saving: {}, generation: {}, lost: [], added: {}, loading: null };
+// templates: per kind, the keys of the form of a new place. autofill: { id, text }, what the last
+// autofill of a place did, shown in its form.
+const state = { places: [], revisions: {}, keys: {}, templates: {}, types: {}, report: null, open: null, saving: {}, generation: {}, lost: [], added: {}, loading: null, autofill: null };
 const $ = (id) => document.getElementById(id);
 const field = (p, key) => p.fields.find((f) => f.key === key)?.value;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -243,6 +246,8 @@ function form(p) {
         <label>coordinates</label><div><input type="text" data-coords value="${p.lat}, ${p.lon}" placeholder="lat, lon"><span class="state"></span></div>
         <label>add a key</label><div><select data-add><option value="">…</option>${addable.map((k) => `<option>${esc(k)}</option>`).join('')}</select></div>
       </div><p class="muted">Line ${p.line} of ${p.kind}. A field saves when you leave it.</p>
+      <div class="actions"><button data-autofill title="${AUTOFILL_TITLE}">Autofill from the links</button><span class="state"></span></div>
+      <p class="autofill">${state.autofill?.id === p.id ? esc(state.autofill.text) : ''}</p>
       <div class="actions"><button class="danger" data-remove>Delete this place…</button><span class="state"></span></div>`;
 }
 
@@ -265,7 +270,8 @@ function newPlaceForm(kind, values = {}) {
         <label>tags</label><div><input type="text" data-tags value="${esc(values[TAGS] ?? '')}" placeholder="ramen, japanese"><span class="state"></span></div>
         <label>coordinates</label><div><input type="text" data-coords value="${esc(values[COORDS] ?? '')}" placeholder="lat, lon"><span class="state"></span></div>
       </div><p class="muted">Written after the last place of the seeder. Empty name_ja, business_status and google_place_id get no line; another key can be added once the place exists.</p>
-      <div class="actions"><button data-create>Create</button><button data-cancel>Cancel</button><span class="state"></span></div>`;
+      <div class="actions"><button data-autofill title="${AUTOFILL_TITLE}">Autofill from the links</button><button data-create>Create</button><button data-cancel>Cancel</button><span class="state"></span></div>
+      <p class="autofill"></p>`;
 }
 // The tags and the coordinates in the values of the new place's form (no key of a seeder has a space).
 const TAGS = ' tags';
@@ -437,6 +443,101 @@ function removePlace(id, stateEl) {
     }, stateEl);
 }
 
+// Autofill: the server reads the Google Maps link and the Tabelog link of the form (lib/autofill.js)
+// and answers what they say; only what is empty is filled. What the form already has and the links
+// say otherwise is listed, not changed.
+const AUTOFILL_TITLE = 'Reads the Google Maps link and the Tabelog link, and fills the empty fields: names, location, type, coordinates, website, status, payment tags';
+const isEmpty = (value) => value === null || value === undefined || String(value).trim() === '';
+// About 30 m: the pin of Google and the one of Tabelog are rarely the same to the last decimal.
+const farFrom = (place, other) => Math.abs(place.lat - other.lat) > 0.0003 || Math.abs(place.lon - other.lon) > 0.0003;
+
+// Sorts the answer against what the place has: `current(key)` gives the value of a key, undefined
+// when the form cannot hold it. Returns the fields to fill, whether to fill the coordinates, and the lines to show.
+function sortAutofill(result, current, coordinates) {
+    const fields = {};
+    const filled = [];
+    const kept = [];
+    for (const [key, { value, source }] of Object.entries(result.fields)) {
+        const now = current(key);
+        if (now === undefined) continue;
+        if (isEmpty(now)) { fields[key] = value; filled.push(`${key} (${source})`); }
+        else if (String(now).trim() !== String(value)) kept.push(`${key} kept: ${source} says "${value}"`);
+    }
+    const found = result.lat !== null && result.lon !== null ? { lat: result.lat, lon: result.lon } : null;
+    const place = found && !coordinates;
+    if (place) filled.push(`coordinates (${result.coordinatesSource})`);
+    else if (found && farFrom(coordinates, found)) kept.push(`coordinates kept: ${result.coordinatesSource} says ${found.lat}, ${found.lon}`);
+    if (result.tags?.added.length) filled.push(`tags + ${result.tags.added.join(', ')}`);
+    if (result.tags?.removed.length) filled.push(`tags - ${result.tags.removed.join(', ')}`);
+    const lines = [filled.length ? `Filled: ${filled.join('; ')}.` : 'Nothing to fill: the links say nothing new.', ...kept.map((line) => `${line}.`), ...result.notes.map((note) => `${note}.`)];
+    return { fields, coordinates: place ? found : null, text: lines.join('\n'), changes: filled.length };
+}
+
+function askAutofill(kind, links, tags) {
+    if (isEmpty(links.google_maps_link) && isEmpty(links.tabelog_link)) throw new Error('enter a Google Maps link or a Tabelog link first');
+    return api('/api/autofill', { method: 'POST', body: { kind, ...links, tags } });
+}
+
+// The form of a new place: the empty inputs are filled, nothing is written until "Create".
+async function autofillNew(section) {
+    const kind = section.querySelector('[data-new-kind]').value;
+    const stateEl = section.querySelector('.actions .state');
+    const input = (key) => section.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    const tagsEl = section.querySelector('[data-tags]');
+    const coordsEl = section.querySelector('[data-coords]');
+    const sentTags = tagsEl.value;
+    section.querySelector('.autofill').textContent = '';
+    let result;
+    try {
+        setState(stateEl, '', 'reading the links…');
+        result = await askAutofill(kind, { google_maps_link: input('google_maps_link')?.value, tabelog_link: input('tabelog_link')?.value }, parseTags(sentTags));
+    } catch (error) {
+        return setState(stateEl, 'error', error.message);
+    }
+    // Closed, or another kind chosen, while the links were read: that form is gone.
+    if (!section.contains(stateEl)) return;
+    // The tags of the answer were made from those sent: typed over meanwhile, they stay as typed.
+    if (tagsEl.value !== sentTags) result.tags = null;
+    const sorted = sortAutofill(result, (key) => input(key)?.value, isEmpty(coordsEl.value) ? null : parseCoordinates(coordsEl.value) ?? { lat: NaN, lon: NaN });
+    for (const [key, value] of Object.entries(sorted.fields)) input(key).value = value;
+    if (sorted.coordinates) coordsEl.value = `${sorted.coordinates.lat}, ${sorted.coordinates.lon}`;
+    if (result.tags) tagsEl.value = result.tags.list.join(', ');
+    section.querySelector('.autofill').textContent = sorted.text;
+    setState(stateEl, sorted.changes ? 'saved' : '', sorted.changes ? 'filled: check, then Create' : '');
+}
+
+// The form of a place of the list: what is empty is filled and saved, in one edit.
+async function autofillPlace(id, stateEl) {
+    const kind = id.split('/')[0];
+    const show = (text) => { state.autofill = { id, text }; const p = document.querySelector(`tr.form[data-id="${CSS.escape(id)}"] .autofill`); if (p) p.textContent = text; };
+    show('');
+    setState(stateEl, '', 'reading the links…');
+    // A field left by the click on the button is being saved: its value must count as filled.
+    await state.saving[kind];
+    const asked = state.places.find((p) => p.id === id);
+    let result;
+    try {
+        if (!asked) throw new Error('the list changed: try again');
+        result = await askAutofill(kind, { google_maps_link: field(asked, 'google_maps_link'), tabelog_link: field(asked, 'tabelog_link') }, asked.tags ?? []);
+    } catch (error) {
+        return setState(stateEl, 'error', error.message);
+    }
+    await state.saving[kind];
+    // The answer is about the place as it was asked: an id is a position, and the list may have been read again.
+    const place = samePlace(asked);
+    if (!place || place.id !== id || (place.tags ?? []).join() !== (asked.tags ?? []).join()) return setState(stateEl, 'error', 'the place changed meanwhile: try again');
+    const known = state.keys[kind] ?? [];
+    const sorted = sortAutofill(result, (key) => (known.includes(key) ? field(place, key) ?? null : undefined), { lat: place.lat, lon: place.lon });
+    const edit = {};
+    if (Object.keys(sorted.fields).length) edit.fields = sorted.fields;
+    if (result.tags) edit.tags = result.tags.list;
+    if (!Object.keys(edit).length) { setState(stateEl, '', ''); return show(sorted.text); }
+    await save(id, edit, stateEl);
+    if (!stateEl.classList.contains('saved')) return; // refused: the message is next to the button
+    state.autofill = { id, text: sorted.text };
+    render(); // the form again, with what was filled
+}
+
 // Creates the place of the form: every field is read first, and nothing is sent while one is wrong.
 function createPlace(section) {
     const kind = section.querySelector('[data-new-kind]').value;
@@ -487,6 +588,7 @@ $('addPlace').addEventListener('click', () => {
 $('newPlace').addEventListener('click', (event) => {
     const section = $('newPlace');
     if (event.target.closest('[data-cancel]')) { section.hidden = true; section.innerHTML = ''; return; }
+    if (event.target.closest('[data-autofill]')) return autofillNew(section);
     if (event.target.closest('[data-create]')) createPlace(section);
 });
 $('newPlace').addEventListener('change', (event) => {
@@ -496,6 +598,8 @@ $('newPlace').addEventListener('change', (event) => {
 });
 
 $('rows').addEventListener('click', (event) => {
+    const fill = event.target.closest('button[data-autofill]');
+    if (fill) return autofillPlace(fill.closest('tr').dataset.id, fill.parentElement.querySelector('.state'));
     const remove = event.target.closest('button[data-remove]');
     if (remove) return removePlace(remove.closest('tr').dataset.id, remove.parentElement.querySelector('.state'));
     const button = event.target.closest('button[data-action]');

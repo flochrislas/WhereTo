@@ -81,13 +81,13 @@ export function tabelogJapaneseLink(link) {
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const decodeEntities = (text) => text
+export const decodeEntities = (text) => text
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&(\w+);/g, (all, name) => ENTITIES[name] ?? all);
 
 // The block of the page's structured data (JSON-LD) of the given type, or null.
-function structuredData(html, type) {
+export function structuredData(html, type) {
     for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         try {
             const data = JSON.parse(json);
