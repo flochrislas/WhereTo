@@ -342,10 +342,18 @@ test('autofill hands the links of the form to the lookup and writes nothing', as
     const { status, body } = await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', google_maps_link: ' https://www.google.com/maps/place/A ', tabelog_link: null, tags: ['ramen'] } });
     assert.equal(status, 200);
     assert.equal(body.fields.name_ja.value, '店');
-    assert.deepEqual(asked, [{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/A', tabelogLink: '', tags: ['ramen'] }]);
+    assert.deepEqual(asked, [{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/A', tabelogLink: '', tags: ['ramen'], needName: true }]);
     assert.equal(ws.revision(), before);
     assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants' } })).status, 400);
     assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'hotels', tabelog_link: 'https://tabelog.com/x/' } })).status, 400);
     assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', tabelog_link: 'https://tabelog.com/x/', tags: 'ramen' } })).status, 400);
     assert.equal(asked.length, 1);
+});
+
+test('a kind that is only a property of every object is no kind', async () => {
+    const ws = await workspace();
+    assert.equal((await ws.api('/api/places/constructor/0', { method: 'PATCH', body: { revision: ws.revision(), fields: { location: 'x' } } })).status, 404);
+    assert.equal((await ws.api('/api/places/toString', { method: 'POST', body: { revision: ws.revision(), fields: { name: 'x' }, lat: 1, lon: 1 } })).status, 404);
+    assert.equal((await ws.api('/api/places/constructor/0', { method: 'DELETE', body: { revision: ws.revision(), name: 'x' } })).status, 404);
+    assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'constructor', tabelog_link: 'https://tabelog.com/x/' } })).status, 400);
 });

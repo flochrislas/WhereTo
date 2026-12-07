@@ -12,6 +12,8 @@ const FIXTURES = join(TOOL, 'test', 'fixtures');
 let server;
 let base;
 let dir;
+// What the server answers to an autofill: a test sets it (the real one reads Google Maps and Tabelog).
+let lookup;
 
 test.beforeEach(async () => {
   // A fresh copy of the seeders per test (the karaoke fixture stands in for the stores and the bars), and a server on a free port
@@ -20,11 +22,14 @@ test.beforeEach(async () => {
   cpSync(FIXTURES, seeders, { recursive: true });
   for (const kind of ['Stores', 'Bars']) copyFileSync(join(seeders, 'KaraokesTableSeeder.php'), join(seeders, `${kind}TableSeeder.php`));
   const { createEditorServer } = await import(pathToFileURL(join(TOOL, 'edit.js')).href); // an ES module from this CommonJS spec
-  server = createEditorServer({ seedersDir: seeders, reportsDir: join(dir, 'reports'), repoRoot: dir, run: () => null });
+  server = createEditorServer({ seedersDir: seeders, reportsDir: join(dir, 'reports'), repoRoot: dir, run: () => null, lookup: (links) => lookup(links) });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
 test.afterEach(() => new Promise(resolve => server.close(resolve)));
+
+// An answer of the autofill, as lib/autofill.js makes it.
+const found = (over = {}) => ({ fields: {}, lat: null, lon: null, coordinatesSource: null, tags: null, notes: [], ...over });
 
 const seederPath = () => join(dir, 'seeders', 'RestaurantsTableSeeder.php');
 const seeder = () => readFileSync(seederPath(), 'utf8');
@@ -308,7 +313,7 @@ test.describe('Seeder editor', () => {
     await form.locator('[data-key="location"]').fill('Shibuya');
     await form.locator('[data-key="type"]').fill('Ramen');
     await form.locator('[data-key="points"]').fill('Rich broth.\nLong queue.');
-    await form.locator('[data-key="visited"]').check();
+    await expect(form.locator('[data-key="visited"]')).toBeChecked(); // visited by default
     await form.locator('[data-key="score_lunch"]').fill('3');
     await form.locator('[data-tags]').fill('ramen, japanese');
     await form.locator('[data-coords]').fill('35.6601, 139.7002, 17z');
@@ -453,5 +458,349 @@ test.describe('Seeder editor', () => {
     expect(seeder()).toBe(changed);
     await expect(page.locator('tr.row', { hasText: 'Hakata Furyu 2' })).toHaveCount(1);
     await expect(page.locator('tr.row', { hasText: 'Go Go Curry' })).toHaveCount(1);
+  });
+
+  test('autofill of a new place fills the empty fields only, and writes nothing until Create', async ({ page }) => {
+    const asked = [];
+    lookup = async (links) => {
+      asked.push(links);
+      return found({
+        fields: { name: { value: 'Menya', source: 'Google Maps' }, name_ja: { value: '麺屋', source: 'Tabelog' }, location: { value: 'Shibuya, Dogenzaka', source: 'Tabelog' }, type: { value: 'Ramen', source: 'Tabelog' }, area: { value: 'Shibuya', source: 'Tabelog' } },
+        lat: 35.6601, lon: 139.7002, coordinatesSource: 'Google Maps',
+        tags: { list: ['ramen', 'credit card', 'VISA'], added: ['credit card', 'VISA'], removed: [] },
+        notes: ['Tabelog: no type known for the cuisine x'],
+      });
+    };
+    await page.goto(base + '/');
+    await page.locator('#kind').selectOption('restaurants');
+    await page.getByRole('button', { name: 'Add a place' }).click();
+    const form = page.locator('#newPlace');
+    const before = seeder();
+    // No link: nothing is asked
+    await form.getByRole('button', { name: 'Autofill from the links' }).click();
+    await expect(form.locator('.actions .state')).toHaveText('enter a Google Maps link or a Tabelog link first');
+    expect(asked).toHaveLength(0);
+
+    await form.locator('[data-key="google_maps_link"]').fill('https://www.google.com/maps/place/Menya/@35.6601,139.7002,17z');
+    await form.locator('[data-key="type"]').fill('Noodles');
+    await form.locator('[data-tags]').fill('ramen');
+    await form.getByRole('button', { name: 'Autofill from the links' }).click();
+    await expect(form.locator('.actions .state')).toHaveText('filled: check, then Create');
+    expect(asked).toEqual([{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/Menya/@35.6601,139.7002,17z', tabelogLink: '', tags: ['ramen'], needName: true }]);
+    await expect(form.locator('[data-key="name"]')).toHaveValue('Menya');
+    await expect(form.locator('[data-key="name_ja"]')).toHaveValue('麺屋');
+    await expect(form.locator('[data-key="location"]')).toHaveValue('Shibuya, Dogenzaka');
+    await expect(form.locator('[data-key="type"]')).toHaveValue('Noodles'); // typed: kept
+    await expect(form.locator('[data-tags]')).toHaveValue('ramen, credit card, VISA');
+    await expect(form.locator('[data-coords]')).toHaveValue('35.6601, 139.7002');
+    await expect(form.locator('.autofill')).toContainText('Filled: name (Google Maps); name_ja (Tabelog); location (Tabelog); coordinates (Google Maps); tags + credit card, VISA.');
+    await expect(form.locator('.autofill')).toContainText('type kept: Tabelog says "Ramen".');
+    await expect(form.locator('.autofill')).toContainText('area has no field in this form: Tabelog says "Shibuya".'); // a key of the karaokes
+    await expect(form.locator('.autofill')).toContainText('Tabelog: no type known for the cuisine x.');
+    expect(seeder()).toBe(before);
+
+    await form.getByRole('button', { name: 'Create' }).click();
+    await expect(page.locator('#done')).toHaveText(/Added "Menya" to the restaurants/);
+    const text = seeder();
+    expect(text).toContain("'name' => 'Menya',\n            'name_ja' => '麺屋',\n            'location' => 'Shibuya, Dogenzaka',\n            'type' => 'Noodles',");
+    expect(text).toContain("$resto->attachTags(['ramen', 'credit card', 'VISA']);\n        $resto->fillCoordinatesFromString('35.6601, 139.7002');");
+  });
+
+  test('autofill of a listed place saves what was empty in one edit, and tells what it kept', async ({ page }) => {
+    lookup = async () => found({
+      fields: { name: { value: 'HAKATA FURYU', source: 'Google Maps' }, name_ja: { value: '博多風龍', source: 'Tabelog' }, type: { value: 'Ramen', source: 'Tabelog' }, tabelog_link: { value: 'https://tabelog.com/x/', source: 'nobody' } },
+      lat: 35.7, lon: 139.8, coordinatesSource: 'Google Maps',
+      tags: { list: ['ramen', 'japanese', 'e-money'], added: ['e-money'], removed: [] },
+    });
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const sent = [];
+    await page.route('**/api/places/restaurants/*', async route => { sent.push(JSON.parse(route.request().postData())); await route.continue(); });
+    await page.getByRole('button', { name: 'Autofill from the links' }).click();
+    const notes = page.locator('tr.form .autofill');
+    await expect(notes).toContainText('Filled: name_ja (Tabelog); tabelog_link (nobody); tags + e-money.');
+    await expect(notes).toContainText('name kept: Google Maps says "HAKATA FURYU".');
+    await expect(notes).toContainText('coordinates kept: Google Maps says 35.7, 139.8.');
+    expect(sent).toHaveLength(1);
+    expect(sent[0].fields).toEqual({ name_ja: '博多風龍', tabelog_link: 'https://tabelog.com/x/' }); // the null link counts as empty; the name and the type have a value
+    expect(sent[0].tags).toEqual(['ramen', 'japanese', 'e-money']);
+    // The form is drawn again with what was saved, name_ja included (its line did not exist)
+    await expect(page.locator('tr.form [data-key="name_ja"]')).toHaveValue('博多風龍');
+    // The row of the list too
+    await expect(page.locator('tr.row[data-id="restaurants/0"] td[lang="ja"]')).toHaveText('博多風龍');
+    await expect(page.locator('tr.row[data-id="restaurants/0"]')).toContainText('ramen, japanese, e-money');
+    const text = seeder();
+    expect(text).toContain("'name' => 'Hakata Furyu',\n            'name_ja' => '博多風龍',");
+    expect(text).toContain("$resto->attachTags(['ramen', 'japanese', 'e-money']);\n        $resto->fillCoordinatesFromString('35.658545, 139.698468');");
+
+    // Nothing new the second time: nothing is sent
+    lookup = async () => found({ fields: { name_ja: { value: '博多風龍', source: 'Tabelog' } } });
+    await page.getByRole('button', { name: 'Autofill from the links' }).click();
+    await expect(page.locator('tr.form .autofill')).toHaveText('Nothing to fill: the links say nothing new.');
+    expect(sent).toHaveLength(1);
+    // Another row: the line of the autofill does not follow
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    await expect(page.locator('tr.form .autofill')).toHaveText('');
+  });
+
+  test('autofill of a place that changed while the links were read saves nothing', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    lookup = async () => { await held; return found({ fields: { name_ja: { value: '博多風龍', source: 'Tabelog' } }, tags: { list: ['ramen', 'japanese', 'e-money'], added: ['e-money'], removed: [] } }); };
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const button = page.getByRole('button', { name: 'Autofill from the links' });
+    await button.click();
+    await expect(button).toBeDisabled();
+    // Meanwhile the tags the answer was made from are changed in the form
+    await page.locator('tr.form [data-tags]').fill('ramen');
+    await page.locator('tr.form [data-tags]').press('Enter');
+    await expect(page.locator('tr.form [data-tags] + .state')).toHaveText('saved');
+    release();
+    await expect(page.locator('tr.form .actions .state').first()).toHaveText('the place changed meanwhile: try again');
+    await expect(button).toBeEnabled();
+    expect(seeder()).not.toContain('博多風龍');
+    expect(seeder()).toContain("$resto->attachTags(['ramen']);\n        $resto->fillCoordinatesFromString('35.658545, 139.698468');");
+  });
+
+  test('autofill answers about the links it was asked: a link corrected meanwhile, a text being typed', async ({ page }) => {
+    let release;
+    let held = new Promise(resolve => { release = resolve; });
+    lookup = async () => { await held; return found({ fields: { name: { value: 'Old', source: 'Google Maps' }, name_ja: { value: '古い', source: 'Tabelog' }, tabelog_link: { value: 'https://tabelog.com/x/', source: 'nobody' } } }); };
+    await page.goto(base + '/');
+    // The form of a new place: the link is corrected while the old one is read
+    await page.getByRole('button', { name: 'Add a place' }).click();
+    const form = page.locator('#newPlace');
+    await form.locator('[data-key="google_maps_link"]').fill('https://www.google.com/maps/place/Old');
+    await form.getByRole('button', { name: 'Autofill from the links' }).click();
+    await form.locator('[data-key="google_maps_link"]').fill('https://www.google.com/maps/place/New');
+    release();
+    await expect(form.locator('.actions .state')).toHaveText('a link changed meanwhile: try again');
+    await expect(form.locator('[data-key="name"]')).toHaveValue('');
+    await form.getByRole('button', { name: 'Cancel' }).click();
+
+    // The form of a listed place: the same, and nothing is saved
+    held = new Promise(resolve => { release = resolve; });
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const sent = [];
+    await page.route('**/api/places/restaurants/*', async route => { sent.push(JSON.parse(route.request().postData())); await route.continue(); });
+    const button = page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' });
+    await button.click();
+    await expect(button).toBeDisabled();
+    await page.locator('tr.form [data-key="google_maps_link"]').fill('https://www.google.com/maps/place/1');
+    await page.locator('tr.form [data-key="google_maps_link"]').press('Enter');
+    await expect(page.locator('tr.form [data-key="google_maps_link"] + .state')).toHaveText('saved');
+    release();
+    await expect(page.locator('tr.form .actions .state').first()).toHaveText('the place changed meanwhile: try again');
+    expect(sent).toHaveLength(1); // the link, not the autofill
+    expect(seeder()).not.toContain('古い');
+
+    // A text being typed in the form when the autofill is saved stays, and the new line appears
+    held = new Promise(resolve => { release = resolve; });
+    await button.click();
+    await expect(button).toBeDisabled();
+    await page.locator('tr.form [data-key="points"]').fill('Typing…');
+    release();
+    await expect(page.locator('tr.form .autofill')).toContainText('Filled: name_ja (Tabelog); tabelog_link (nobody).');
+    await expect(page.locator('tr.form [data-key="points"]')).toHaveValue('Typing…');
+    await expect(page.locator('tr.form [data-key="points"]')).toBeFocused();
+    await expect(page.locator('tr.form [data-key="name_ja"]')).toHaveValue('古い');
+    await expect(page.locator('tr.form [data-key="tabelog_link"]')).toHaveValue('https://tabelog.com/x/');
+    await expect(page.locator('tr.form [data-add] option', { hasText: /^name_ja$/ })).toHaveCount(0);
+    expect(seeder()).toContain("'name_ja' => '古い',");
+    expect(seeder()).not.toContain('Typing…');
+  });
+
+  test('autofill writes nothing over a link being typed, nor after a correction queued before it', async ({ page }) => {
+    let release;
+    let held = new Promise(resolve => { release = resolve; });
+    lookup = async () => { await held; return found({ fields: { name_ja: { value: '古い', source: 'Tabelog' } } }); };
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const sent = [];
+    let releaseSave = () => {};
+    let heldSave = Promise.resolve();
+    await page.route('**/api/places/restaurants/*', async route => { sent.push(JSON.parse(route.request().postData())); await heldSave; await route.continue(); });
+    const button = page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' });
+    const state = page.locator('tr.form .actions .state').first();
+
+    // The link is being corrected, not yet left, when the answer about the old one comes
+    await button.click();
+    await expect(button).toBeDisabled();
+    await page.locator('tr.form [data-key="tabelog_link"]').fill('https://tabelog.com/new/');
+    release();
+    await expect(state).toHaveText('the place changed meanwhile: try again');
+    expect(sent).toHaveLength(0);
+    await page.locator('tr.form [data-key="tabelog_link"]').fill('');
+
+    // A save is in flight; the autofill waits for it, and the link is corrected behind it
+    lookup = async () => found({ fields: { name_ja: { value: '古い', source: 'Tabelog' } } });
+    heldSave = new Promise(resolve => { releaseSave = resolve; });
+    await page.locator('tr.form [data-key="points"]').fill('Held.');
+    await page.locator('tr.form [data-key="points"]').press('Tab');
+    await button.click();
+    await page.locator('tr.form [data-key="google_maps_link"]').fill('https://www.google.com/maps/place/1');
+    await page.locator('tr.form [data-key="google_maps_link"]').press('Tab');
+    releaseSave();
+    await expect(page.locator('tr.form [data-key="google_maps_link"] + .state')).toHaveText('saved');
+    await expect(state).toHaveText(/try again/);
+    expect(sent.map((body) => Object.keys(body.fields ?? {}).join())).toEqual(['points', 'google_maps_link']);
+    expect(seeder()).not.toContain('古い');
+
+    // A field typed in while the autofill is being written keeps what was typed
+    heldSave = new Promise(resolve => { releaseSave = resolve; });
+    await button.click();
+    await expect(state).toHaveText('saving…');
+    await page.locator('tr.form [data-add]').selectOption('name_ja');
+    await page.locator('tr.form [data-key="name_ja"]').fill('自分で');
+    releaseSave();
+    await expect(page.locator('tr.form .autofill')).toContainText('Filled: name_ja (Tabelog).');
+    await expect(page.locator('tr.form [data-key="name_ja"]')).toHaveValue('自分で');
+  });
+
+  test('autofill is checked again when its edit is sent, and keeps a field typed and left meanwhile', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    lookup = async () => { await held; return found({ fields: { tabelog_link: { value: 'https://tabelog.com/found/', source: 'nobody' } } }); };
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const sent = [];
+    let releaseSave;
+    let heldSave = new Promise(resolve => { releaseSave = resolve; });
+    await page.route('**/api/places/restaurants/*', async route => { sent.push(JSON.parse(route.request().postData())); await heldSave; await route.continue(); });
+    const button = page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' });
+    const state = page.locator('tr.form .actions .state').first();
+    const keys = () => sent.map((body) => Object.keys(body.fields ?? {}).join());
+
+    // The links are being read; a save starts and stays in flight; the answer comes, is checked, and
+    // the edit waits behind that save; the Maps link is corrected meanwhile
+    await button.click();
+    await expect(state).toHaveText('reading the links…');
+    await page.locator('tr.form [data-key="points"]').fill('Held.');
+    await page.locator('tr.form [data-key="points"]').press('Tab');
+    await expect.poll(keys).toEqual(['points']);
+    release();
+    await expect(state).toHaveText('saving…');
+    await page.locator('tr.form [data-key="google_maps_link"]').fill('https://www.google.com/maps/place/1');
+    releaseSave();
+    await expect(state).toHaveText('the place changed meanwhile: try again');
+    expect(keys()).toEqual(['points']);
+    expect(seeder()).not.toContain('tabelog.com/found');
+    await page.locator('tr.form [data-key="google_maps_link"]').fill('https://www.google.com/maps/place/0');
+
+    // The edit is being written; the field it fills is typed in and left: what was typed stays, and is saved after
+    heldSave = new Promise(resolve => { releaseSave = resolve; });
+    await button.click();
+    await expect.poll(keys).toEqual(['points', 'tabelog_link']); // the autofill, in flight
+    await page.locator('tr.form [data-key="tabelog_link"]').fill('https://tabelog.com/mine/');
+    await page.locator('tr.form [data-key="tabelog_link"]').press('Tab');
+    releaseSave();
+    await expect(page.locator('tr.form [data-key="tabelog_link"] + .state')).toHaveText('saved');
+    await expect(page.locator('tr.form [data-key="tabelog_link"]')).toHaveValue('https://tabelog.com/mine/');
+    expect(keys()).toEqual(['points', 'tabelog_link', 'tabelog_link']);
+    expect(seeder()).toContain("'tabelog_link' => 'https://tabelog.com/mine/',");
+  });
+
+  test('an autofill written just before the list is read again shows nothing of what the seeder no longer has', async ({ page }) => {
+    lookup = async () => found({ tags: { list: ['ramen', 'japanese', 'e-money'], added: ['e-money'], removed: [] } });
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    // The PATCH is written, and its answer held back
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    let written;
+    const done = new Promise(resolve => { written = resolve; });
+    await page.route('**/api/places/restaurants/*', async route => {
+      const response = await route.fetch();
+      written();
+      await held;
+      await route.fulfill({ response });
+    });
+    await page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' }).click();
+    await done;
+    expect(seeder()).toContain("$resto->attachTags(['ramen', 'japanese', 'e-money']);");
+    // Someone changes the tags in a text editor, and the page reads the list again
+    writeFileSync(seederPath(), seeder().replace("['ramen', 'japanese', 'e-money']", "['ramen', 'japanese', 'tonkotsu']"));
+    await page.getByRole('button', { name: 'Reload' }).click();
+    await expect(page.locator('tr.form [data-tags]')).toHaveValue('ramen, japanese, tonkotsu');
+    release();
+    // The answer of the write arrives (the form was drawn again by the reload: no message to wait for)
+    await page.evaluate(() => state.saving.restaurants.then(() => new Promise(resolve => setTimeout(resolve, 50))));
+    await expect(page.locator('tr.form [data-tags]')).toHaveValue('ramen, japanese, tonkotsu');
+    await expect(page.locator('tr.form .autofill')).toHaveText(''); // no "Filled: tags + e-money" for tags the seeder does not have
+  });
+
+  test('the list is filtered by visited or not', async ({ page }) => {
+    await page.goto(base + '/');
+    await expect(page.locator('#count')).toHaveText('22 of 22');
+    const visited = (seeder().match(/'visited' => true/g) ?? []).length;
+    expect(seeder()).not.toContain("'visited' => false");
+    // The three karaokes of the fixture are not visited (it also stands in for the stores and the bars)
+    await page.locator('#visited').selectOption('no');
+    await expect(page.locator('#count')).toHaveText('9 of 22');
+    await expect(page.locator('tr.row', { hasText: 'Hakata Furyu' })).toHaveCount(0);
+    // A restaurant marked as not visited in its form joins them
+    await page.locator('#visited').selectOption('');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    await page.locator('tr.form [data-key="visited"]').uncheck();
+    await expect(page.locator('tr.form [data-key="visited"] + .state')).toHaveText('saved');
+    expect(seeder().match(/'visited' => true/g) ?? []).toHaveLength(visited - 1);
+    await page.locator('#visited').selectOption('no');
+    await expect(page.locator('#count')).toHaveText('10 of 22');
+    await expect(page.locator('tr.row', { hasText: 'Hakata Furyu' })).toHaveCount(1);
+    await page.locator('#visited').selectOption('yes');
+    await expect(page.locator('#count')).toHaveText('12 of 22');
+    await expect(page.locator('tr.row', { hasText: 'Hakata Furyu' })).toHaveCount(0);
+  });
+
+  test('autofill clicked while the corrected name is being saved works on the renamed place', async ({ page }) => {
+    lookup = async () => found({ fields: { name_ja: { value: '博多風龍', source: 'Tabelog' } } });
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/places/restaurants/*', async route => { await held; await route.continue(); });
+    await page.locator('tr.form [data-key="name"]').fill('Hakata Fuuryuu');
+    await page.locator('tr.form [data-key="name"]').press('Tab');
+    await expect(page.locator('tr.form [data-key="name"] + .state')).toHaveText('saving…');
+    // The button is clicked on the place as it was; the save of the name ends first, and the place is still the one of the form
+    await page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' }).click();
+    release();
+    await expect(page.locator('tr.form .autofill')).toContainText('Filled: name_ja (Tabelog).');
+    expect(seeder()).toContain("'name' => 'Hakata Fuuryuu',\n            'name_ja' => '博多風龍',");
+  });
+
+  test('a message next to a field does not move the form, and a button clicked from that field gets the click', async ({ page }) => {
+    lookup = async () => found({ fields: { name_ja: { value: '博多風龍', source: 'Tabelog' } } });
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const button = page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' });
+    // Where the button is in the page, whatever the scroll, and how wide the page is
+    const place = () => page.evaluate(() => {
+      const el = document.querySelector('tr.form [data-autofill]');
+      return { top: Math.round(el.getBoundingClientRect().top + scrollY), width: document.documentElement.scrollWidth };
+    });
+    // Straight from the field to the button: the blur saves the field, the same click runs the autofill
+    await page.locator('tr.form [data-key="location"]').fill('Shibuya, Dogenzaka');
+    await button.click();
+    await expect(page.locator('tr.form .autofill')).toContainText('Filled: name_ja (Tabelog).');
+    await expect(page.locator('tr.form [data-key="location"] + .state')).toHaveText('saved');
+    // A usual error message does not move the button either
+    const before = await place();
+    await page.locator('tr.form [data-key="score_lunch"]').fill('99999');
+    await page.locator('tr.form [data-key="score_lunch"]').press('Tab');
+    await expect(page.locator('tr.form [data-key="score_lunch"] + .state')).toContainText('must be a whole number');
+    expect(await place()).toEqual(before);
+    // Nor a long error of the server (php -l refusing the file): cut on its line, whole in its title,
+    // the field still wide enough to read, the page no wider
+    const long = `php -l failed on /somewhere/RestaurantsTableSeeder.php:\n${'PHP Parse error: syntax error, unexpected token. '.repeat(6)}\nNothing was written.`;
+    await page.route('**/api/places/restaurants/*', route => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: long }) }));
+    await page.locator('tr.form [data-key="type"]').fill('Noodles');
+    await page.locator('tr.form [data-key="type"]').press('Tab');
+    const message = page.locator('tr.form [data-key="type"] + .state');
+    await expect(message).toHaveAttribute('title', long);
+    expect(await place()).toEqual(before);
+    expect((await page.locator('tr.form [data-key="type"]').boundingBox()).width).toBeGreaterThan(200);
   });
 });

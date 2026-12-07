@@ -25,6 +25,14 @@
   .fields label { padding-top: 4px; color: #a9a9b3; }
   .fields input[type=text], .fields input[type=number], .fields textarea, .fields select { width: 100%; box-sizing: border-box; }
   .fields textarea { min-height: 5em; }
+  /* The message of a field ("saving…", "saved", an error) stands beside it, on its line: under it, it
+     would push the rest of the form down, and a click on a button made from that field would miss. */
+  .fields > div { display: flex; align-items: flex-start; min-width: 0; }
+  .fields > div > input[type=checkbox] { flex: none; }
+  /* One line, cut after 30em: a long error of the server (php -l, the ids) must neither squeeze the
+     field to nothing nor widen the table. The whole text is in the title (setState). */
+  .fields > div > .state { flex: 0 1 auto; min-width: 0; max-width: 30em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 4px; }
+  .fields > div > .state:empty { display: none; }
   .state { margin-left: 6px; font-size: 12px; }
   .state.saved { color: #5fd38d; }
   .state.error { color: #ff7b7b; }
@@ -53,6 +61,7 @@
   <input type="search" id="q" placeholder="name, Japanese name, location, type, tag">
   <select id="kind"><option value="">all kinds</option><option>restaurants</option><option>stores</option><option>bars</option><option>karaokes</option></select>
   <select id="status"><option value="">any status</option><option value="none">no status (not checked)</option><option value="OPERATIONAL">open</option><option value="CLOSED_TEMPORARILY">temporarily closed</option><option value="CLOSED_PERMANENTLY">permanently closed</option><option value="REPLACED">replaced</option><option value="RELOCATED">relocated</option></select>
+  <select id="visited"><option value="">visited or not</option><option value="yes">visited</option><option value="no">not visited</option></select>
   <select id="report"><option value="">no report</option></select>
   <select id="verdict" hidden><option value="">any verdict</option></select>
   <select id="nameja" hidden><option value="">any Japanese name verdict</option><option>confirmed</option><option>disputed</option><option>unchecked</option></select>
@@ -155,6 +164,8 @@ function visible(p) {
     if ($('kind').value && p.kind !== $('kind').value) return false;
     const status = field(p, 'business_status') ?? 'none'; // no line: the place was not checked
     if ($('status').value && status !== $('status').value) return false;
+    // Not visited: `visited` is false. A kind without the key (the stores) counts as visited.
+    if ($('visited').value && (field(p, 'visited') === false ? 'no' : 'yes') !== $('visited').value) return false;
     if (state.report) {
         const r = resultOf(p);
         if ($('verdict').value && (r?.verdict ?? r?.match) !== $('verdict').value) return false;
@@ -197,17 +208,22 @@ function reportCell(p) {
     return `<span class="badge ${esc(r.verdict)}">${esc(r.verdict)}</span>${nameJa} <span class="muted">${esc(r.reason)}</span><br>${found} · ${links}<br>${buttons}`;
 }
 
-function render() {
-    const rows = state.places.filter(visible);
-    $('count').textContent = `${rows.length} of ${state.places.length}`;
-    $('rows').innerHTML = rows.map((p) => `
-        <tr class="row${state.open === p.id ? ' open' : ''}" data-id="${p.id}">
+// The cells of the row of a place in the list.
+function rowCells(p) {
+    return `
           <td>${p.kind}</td><td><b>${esc(p.name)}</b></td><td lang="ja">${esc(field(p, 'name_ja'))}</td>
           <td>${esc(field(p, 'location'))}</td><td>${esc(field(p, 'type') ?? field(p, 'area'))}</td>
           <td>${esc(field(p, 'business_status') ?? '')}</td><td>${esc((p.tags ?? []).join(', '))}</td>
           <td class="report">${reportCell(p)}</td>
           <td><a href="${esc(mapsLink(p))}" target="_blank">Maps</a></td>
-        </tr>${state.open === p.id ? `<tr class="form" data-id="${p.id}"><td colspan="9">${form(p)}</td></tr>` : ''}`).join('');
+        `;
+}
+
+function render() {
+    const rows = state.places.filter(visible);
+    $('count').textContent = `${rows.length} of ${state.places.length}`;
+    $('rows').innerHTML = rows.map((p) => `
+        <tr class="row${state.open === p.id ? ' open' : ''}" data-id="${p.id}">${rowCells(p)}</tr>${state.open === p.id ? `<tr class="form" data-id="${p.id}"><td colspan="9">${form(p)}</td></tr>` : ''}`).join('');
 }
 
 const STATUSES = ['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY', 'REPLACED', 'RELOCATED'];
@@ -256,7 +272,7 @@ function form(p) {
 function newPlaceForm(kind, values = {}) {
     const blank = (key) => {
         const { type, nullable: mayBeNull } = keyInfo(key, '');
-        if (type === 'boolean') return false;
+        if (type === 'boolean') return key === 'visited'; // a place is listed after a visit, most of the time
         if (type === 'number') return mayBeNull ? null : 0;
         return type === 'status' ? null : '';
     };
@@ -311,9 +327,10 @@ function valueOf(el) {
 
 // An edit in words, for the notice of the edits lost on a 409: "location = First", "tags = a, b".
 function describeEdit(edit) {
-    if (edit.fields) return Object.entries(edit.fields).map(([k, v]) => `${k} = ${v === null ? 'empty' : v}`).join(', ');
-    if (edit.tags) return `tags = ${edit.tags.join(', ')}`;
-    return `coordinates = ${edit.lat}, ${edit.lon}`;
+    const parts = Object.entries(edit.fields ?? {}).map(([k, v]) => `${k} = ${v === null ? 'empty' : v}`);
+    if (edit.tags) parts.push(`tags = ${edit.tags.join(', ')}`);
+    if (edit.lat !== undefined) parts.push(`coordinates = ${edit.lat}, ${edit.lon}`);
+    return parts.join(', ');
 }
 
 // The notice: what the seeder change on disk cost, or nothing.
@@ -343,7 +360,8 @@ function actionEdit(action, result) {
     }
 }
 
-const setState = (el, className, text) => { if (el) { el.className = `state ${className}`; el.textContent = text; } };
+// The text is also the title: the message of a field is cut when it is long (the styles), the pointer shows it whole.
+const setState = (el, className, text) => { if (el) { el.className = `state ${className}`; el.textContent = text; el.title = text; } };
 
 // Saves are queued per kind: each PATCH uses the revision the previous one answered. A 409 bumps the
 // kind's generation: the saves queued before it are dropped unsent (their block index may be wrong
@@ -459,7 +477,7 @@ function sortAutofill(result, current, coordinates) {
     const kept = [];
     for (const [key, { value, source }] of Object.entries(result.fields)) {
         const now = current(key);
-        if (now === undefined) continue;
+        if (now === undefined) { kept.push(`${key} has no field in this form: ${source} says "${value}"`); continue; }
         if (isEmpty(now)) { fields[key] = value; filled.push(`${key} (${source})`); }
         else if (String(now).trim() !== String(value)) kept.push(`${key} kept: ${source} says "${value}"`);
     }
@@ -473,9 +491,20 @@ function sortAutofill(result, current, coordinates) {
     return { fields, coordinates: place ? found : null, text: lines.join('\n'), changes: filled.length };
 }
 
-function askAutofill(kind, links, tags) {
+// needName: whether the form has no name yet (the server reads one more page of Tabelog to find one).
+function askAutofill(kind, links, tags, needName) {
     if (isEmpty(links.google_maps_link) && isEmpty(links.tabelog_link)) throw new Error('enter a Google Maps link or a Tabelog link first');
-    return api('/api/autofill', { method: 'POST', body: { kind, ...links, tags } });
+    return api('/api/autofill', { method: 'POST', body: { kind, ...links, tags, need_name: needName } });
+}
+
+// One autofill at a time per form: the button waits for the answer of its click.
+async function whileDisabled(button, work) {
+    button.disabled = true;
+    try {
+        return await work();
+    } finally {
+        button.disabled = false;
+    }
 }
 
 // The form of a new place: the empty inputs are filled, nothing is written until "Create".
@@ -486,16 +515,19 @@ async function autofillNew(section) {
     const tagsEl = section.querySelector('[data-tags]');
     const coordsEl = section.querySelector('[data-coords]');
     const sentTags = tagsEl.value;
+    const links = { google_maps_link: input('google_maps_link')?.value, tabelog_link: input('tabelog_link')?.value };
     section.querySelector('.autofill').textContent = '';
     let result;
     try {
         setState(stateEl, '', 'reading the links…');
-        result = await askAutofill(kind, { google_maps_link: input('google_maps_link')?.value, tabelog_link: input('tabelog_link')?.value }, parseTags(sentTags));
+        result = await askAutofill(kind, links, parseTags(sentTags), isEmpty(input('name')?.value));
     } catch (error) {
         return setState(stateEl, 'error', error.message);
     }
     // Closed, or another kind chosen, while the links were read: that form is gone.
     if (!section.contains(stateEl)) return;
+    // A link corrected meanwhile: the answer is about the old one.
+    if (input('google_maps_link')?.value !== links.google_maps_link || input('tabelog_link')?.value !== links.tabelog_link) return setState(stateEl, 'error', 'a link changed meanwhile: try again');
     // The tags of the answer were made from those sent: typed over meanwhile, they stay as typed.
     if (tagsEl.value !== sentTags) result.tags = null;
     const sorted = sortAutofill(result, (key) => input(key)?.value, isEmpty(coordsEl.value) ? null : parseCoordinates(coordsEl.value) ?? { lat: NaN, lon: NaN });
@@ -506,36 +538,85 @@ async function autofillNew(section) {
     setState(stateEl, sorted.changes ? 'saved' : '', sorted.changes ? 'filled: check, then Create' : '');
 }
 
-// The form of a place of the list: what is empty is filled and saved, in one edit.
+// The form of a place of the list: what is empty is filled and saved, in one edit. The answer is
+// about the place as it was when its links were sent, so the edit is only written if, at the moment
+// it is sent (after the saves queued before it), the place is the same, saved and in its open form:
+// the same two links, the same tags, and nothing in the fields to fill.
 async function autofillPlace(id, stateEl) {
     const kind = id.split('/')[0];
     const show = (text) => { state.autofill = { id, text }; const p = document.querySelector(`tr.form[data-id="${CSS.escape(id)}"] .autofill`); if (p) p.textContent = text; };
+    const changed = () => setState(stateEl, 'error', 'the place changed meanwhile: try again');
     show('');
     setState(stateEl, '', 'reading the links…');
+    // The place that was clicked, before any wait: an id is a position, and a reload gives it to another place.
+    const clicked = state.places.find((p) => p.id === id);
+    const generation = state.generation[kind];
     // A field left by the click on the button is being saved: its value must count as filled.
     await state.saving[kind];
-    const asked = state.places.find((p) => p.id === id);
+    // Without a reload the id is still the place, even renamed or moved by that save; after one, the
+    // place is found again by what it was.
+    const asked = clicked && (state.generation[kind] === generation && !state.loading ? state.places.find((p) => p.id === id) : samePlace(clicked));
+    const links = asked && { google_maps_link: field(asked, 'google_maps_link') ?? null, tabelog_link: field(asked, 'tabelog_link') ?? null };
+    const tags = (asked?.tags ?? []).join();
+    // What the open form of the place holds for a key (undefined: no form, or no input for the key), as typed.
+    const typed = (selector) => document.querySelector(`tr.form[data-id="${CSS.escape(id)}"] ${selector}`)?.value;
+    const typedKey = (key) => typed(`[data-key="${CSS.escape(key)}"]`);
+    const same = (now, before) => now === undefined || (isEmpty(now) ? isEmpty(before) : now === before);
+    // Whether the place is still the one asked about, and `fields` still empty, saved and typed.
+    const unchanged = (fields = {}) => {
+        const place = samePlace(asked);
+        if (!place || place.id !== id || (place.tags ?? []).join() !== tags) return false;
+        if (typed('[data-tags]') !== undefined && parseTags(typed('[data-tags]')).join() !== tags) return false;
+        if (Object.keys(links).some((key) => (field(place, key) ?? null) !== links[key] || !same(typedKey(key), links[key]))) return false;
+        return Object.keys(fields).every((key) => isEmpty(field(place, key)) && isEmpty(typedKey(key)));
+    };
     let result;
     try {
-        if (!asked) throw new Error('the list changed: try again');
-        result = await askAutofill(kind, { google_maps_link: field(asked, 'google_maps_link'), tabelog_link: field(asked, 'tabelog_link') }, asked.tags ?? []);
+        if (!asked || asked.id !== id || !unchanged()) throw new Error('the list changed: try again');
+        result = await askAutofill(kind, links, asked.tags ?? [], isEmpty(asked.name));
     } catch (error) {
         return setState(stateEl, 'error', error.message);
     }
-    await state.saving[kind];
-    // The answer is about the place as it was asked: an id is a position, and the list may have been read again.
+    if (!unchanged()) return changed();
     const place = samePlace(asked);
-    if (!place || place.id !== id || (place.tags ?? []).join() !== (asked.tags ?? []).join()) return setState(stateEl, 'error', 'the place changed meanwhile: try again');
     const known = state.keys[kind] ?? [];
-    const sorted = sortAutofill(result, (key) => (known.includes(key) ? field(place, key) ?? null : undefined), { lat: place.lat, lon: place.lon });
+    const sorted = sortAutofill(result, (key) => (known.includes(key) ? [field(place, key), typedKey(key)].find((value) => !isEmpty(value)) ?? null : undefined), { lat: place.lat, lon: place.lon });
     const edit = {};
     if (Object.keys(sorted.fields).length) edit.fields = sorted.fields;
     if (result.tags) edit.tags = result.tags.list;
     if (!Object.keys(edit).length) { setState(stateEl, '', ''); return show(sorted.text); }
-    await save(id, edit, stateEl);
+    // Asked again when the edit is sent: a save queued meanwhile may have changed the place.
+    let dropped = false;
+    await save(id, edit, stateEl, () => { dropped = !unchanged(edit.fields); return !dropped; });
+    if (dropped) return changed();
     if (!stateEl.classList.contains('saved')) return; // refused: the message is next to the button
-    state.autofill = { id, text: sorted.text };
-    render(); // the form again, with what was filled
+    // Written, but the list may have been read again meanwhile: the id is then the position of
+    // another place, or of this one as it is now on disk. Only the place just saved is shown as filled.
+    const saved = samePlace(asked);
+    if (!saved || saved.id !== id || Object.entries(edit.fields ?? {}).some(([key, value]) => field(saved, key) !== value)) return;
+    if (edit.tags && (saved.tags ?? []).join() !== edit.tags.join()) return;
+    showFilled(id, edit, tags);
+    show(sorted.text);
+}
+
+// Shows what an autofill saved, without drawing the form again (a text being typed in it stays):
+// the row of the place, then, in its open form, each input that is still as it was (empty, or the
+// tags that were sent; typed in while the edit was written, it keeps what was typed).
+function showFilled(id, edit, tagsBefore) {
+    const place = state.places.find((p) => p.id === id);
+    const row = document.querySelector(`tr.row[data-id="${CSS.escape(id)}"]`);
+    if (place && row) row.innerHTML = rowCells(place);
+    const tr = document.querySelector(`tr.form[data-id="${CSS.escape(id)}"]`);
+    if (!tr) return;
+    const tagsEl = tr.querySelector('[data-tags]');
+    for (const [key, value] of Object.entries(edit.fields ?? {})) {
+        const el = tr.querySelector(`[data-key="${CSS.escape(key)}"]`);
+        if (el) { if (isEmpty(el.value)) el.value = value; continue; }
+        // A key the place did not have: its line, above the tags, and no longer a key to add
+        tagsEl.parentElement.previousElementSibling.insertAdjacentHTML('beforebegin', `<label>${esc(key)}</label><div>${input(key, value)}<span class="state"></span></div>`);
+        for (const option of tr.querySelectorAll('[data-add] option')) if (option.textContent === key) option.remove();
+    }
+    if (edit.tags && parseTags(tagsEl.value).join() === tagsBefore) tagsEl.value = edit.tags.join(', ');
 }
 
 // Creates the place of the form: every field is read first, and nothing is sent while one is wrong.
@@ -588,7 +669,8 @@ $('addPlace').addEventListener('click', () => {
 $('newPlace').addEventListener('click', (event) => {
     const section = $('newPlace');
     if (event.target.closest('[data-cancel]')) { section.hidden = true; section.innerHTML = ''; return; }
-    if (event.target.closest('[data-autofill]')) return autofillNew(section);
+    const fill = event.target.closest('[data-autofill]');
+    if (fill) return whileDisabled(fill, () => autofillNew(section));
     if (event.target.closest('[data-create]')) createPlace(section);
 });
 $('newPlace').addEventListener('change', (event) => {
@@ -599,7 +681,7 @@ $('newPlace').addEventListener('change', (event) => {
 
 $('rows').addEventListener('click', (event) => {
     const fill = event.target.closest('button[data-autofill]');
-    if (fill) return autofillPlace(fill.closest('tr').dataset.id, fill.parentElement.querySelector('.state'));
+    if (fill) return whileDisabled(fill, () => autofillPlace(fill.closest('tr').dataset.id, fill.parentElement.querySelector('.state')));
     const remove = event.target.closest('button[data-remove]');
     if (remove) return removePlace(remove.closest('tr').dataset.id, remove.parentElement.querySelector('.state'));
     const button = event.target.closest('button[data-action]');
@@ -615,6 +697,7 @@ $('rows').addEventListener('click', (event) => {
     const row = event.target.closest('tr.row');
     if (!row) return;
     state.open = state.open === row.dataset.id ? null : row.dataset.id;
+    state.autofill = null; // what the last autofill did belongs to the form that was open
     render();
 });
 
@@ -651,7 +734,7 @@ $('rows').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && event.target.matches('input')) event.target.blur();
 });
 
-for (const id of ['q', 'kind', 'status', 'verdict', 'nameja']) $(id).addEventListener('input', render);
+for (const id of ['q', 'kind', 'status', 'visited', 'verdict', 'nameja']) $(id).addEventListener('input', render);
 $('report').addEventListener('change', (e) => loadReport(e.target.value));
 $('reload').addEventListener('click', () => { $('done').textContent = ''; return load(); });
 $('showDiff').addEventListener('click', async () => {

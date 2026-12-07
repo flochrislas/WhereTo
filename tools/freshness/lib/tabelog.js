@@ -11,6 +11,8 @@ import { NAME_ENDINGS } from './classify.js';
 import { isoDate } from './cli.js';
 
 const TIMEOUT_MS = 30_000;
+const MAX_REDIRECTS = 5;
+const TABELOG_HOST = /^(?:s\.)?tabelog\.com$/;
 
 // The verdict of check.js a Tabelog status gives, and its reason. A move or an open page changes
 // nothing: Google's verdict stands, for a look by hand.
@@ -45,18 +47,36 @@ export const tabelogVerdict = (status) => VERDICTS[status] ?? null;
 // Fetches one Tabelog page and returns its HTML. Throws on a non-200 answer (the message starts
 // with "Tabelog: HTTP <status>").
 export async function fetchTabelogPage(link, { fetch = globalThis.fetch } = {}) {
-    let response;
-    try {
-        response = await fetch(link, {
-            headers: { 'User-Agent': USER_AGENT, 'Accept-Language': 'ja,en' },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
-    } catch (e) {
-        // Node's fetch says "fetch failed" and hides the reason (DNS, refused, timeout) in `cause`.
-        throw new Error(`Tabelog: ${e.cause?.message ?? e.message}`);
+    let url = link;
+    // The redirections are followed here, and only to Tabelog: the link may come from a form (the
+    // seeder editor), and a redirection must not make the tool request another address.
+    for (let hop = 0; ; hop++) {
+        let response;
+        try {
+            response = await fetch(url, {
+                headers: { 'User-Agent': USER_AGENT, 'Accept-Language': 'ja,en' },
+                redirect: 'manual',
+                signal: AbortSignal.timeout(TIMEOUT_MS),
+            });
+        } catch (e) {
+            // Node's fetch says "fetch failed" and hides the reason (DNS, refused, timeout) in `cause`.
+            throw new Error(`Tabelog: ${e.cause?.message ?? e.message}`);
+        }
+        const location = response.status >= 300 && response.status < 400 ? response.headers?.get('location') : null;
+        if (!location) {
+            if (!response.ok) throw new Error(`Tabelog: HTTP ${response.status}`);
+            return response.text();
+        }
+        await response.body?.cancel();
+        let next = null;
+        try {
+            next = new URL(location, url);
+        } catch {
+            // not an address: refused below
+        }
+        if (hop >= MAX_REDIRECTS || !next || next.protocol !== 'https:' || !TABELOG_HOST.test(next.hostname)) throw new Error('Tabelog: the link redirects away from Tabelog');
+        url = next.href;
     }
-    if (!response.ok) throw new Error(`Tabelog: HTTP ${response.status}`);
-    return response.text();
 }
 
 // Fetches one Tabelog page and returns its status.
@@ -76,7 +96,7 @@ export function tabelogJapaneseLink(link) {
     } catch {
         return null;
     }
-    if (!/^(?:s\.)?tabelog\.com$/.test(url.hostname)) return null;
+    if (!TABELOG_HOST.test(url.hostname)) return null;
     return `https://tabelog.com${url.pathname.replace(/^\/(?:en|cn|tw|kr)(?=\/)/, '')}`;
 }
 
