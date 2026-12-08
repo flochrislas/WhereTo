@@ -1,7 +1,8 @@
 // npm run edit [-- --port 8020]
 //
 // A local page to edit the place seeders: lists the places, filters them, edits any field of one,
-// adds a place, removes one, and shows a report of check or names next to each row. Listens on 127.0.0.1 only. Every request
+// adds a place, removes one, fills a form from the links of the place, and shows a report of check or names
+// next to each row. Listens on 127.0.0.1 only. Every request
 // reads the seeders again; a revision per file (SHA-1 of its text) refuses an edit made from a page
 // that saw an older text. See doc/11-data-freshness.md, section 9.
 
@@ -12,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parseSeederFull, revisionOf, planPlaceEdit, planPlaceAdd, planPlaceRemoval, KINDS, DEFAULT_SEEDERS_DIR } from './lib/seeders.js';
 import { validateEdit, validateNewPlace, mapReport, knownKeys, templateKeys, reportKind, KEY_TYPES, reportLabel } from './lib/editor.js';
+import { autofill } from './lib/autofill.js';
 import { writePlanSafely, SeederChangedError, runCommand, isMain, DEFAULT_REPORTS_DIR, REPO_ROOT } from './lib/cli.js';
 
 const DEFAULT_PAGE = fileURLToPath(new URL('./editor/index.html', import.meta.url));
@@ -50,6 +52,7 @@ export function createEditorServer({
     run = runCommand,
     write = writePlanSafely,
     pageFile = DEFAULT_PAGE,
+    lookup = autofill,
 } = {}) {
     const seederFile = (kind) => join(seedersDir, KINDS[kind]);
     // One read per seeder and per operation: the places and the revision come from the same text,
@@ -102,7 +105,7 @@ export function createEditorServer({
         },
 
         'PATCH /api/places/:kind/:index': async (request, { kind, index }) => {
-            if (!(kind in KINDS) || !/^\d+$/.test(index)) throw new HttpError(404, `no place ${kind}/${index}`);
+            if (!Object.hasOwn(KINDS, kind) || !/^\d+$/.test(index)) throw new HttpError(404, `no place ${kind}/${index}`);
             const body = await readJson(request);
             const edit = { fields: body.fields, tags: body.tags, lat: body.lat, lon: body.lon };
             try {
@@ -120,7 +123,7 @@ export function createEditorServer({
 
         // A new place, written after the last one of its seeder.
         'POST /api/places/:kind': async (request, { kind }) => {
-            if (!(kind in KINDS)) throw new HttpError(404, `no kind ${kind}`);
+            if (!Object.hasOwn(KINDS, kind)) throw new HttpError(404, `no kind ${kind}`);
             const body = await readJson(request);
             const place = { fields: body.fields, tags: body.tags ?? [], lat: body.lat, lon: body.lon };
             const plan = change(kind, body, (current) => {
@@ -133,7 +136,7 @@ export function createEditorServer({
         // Removes a place. The page sends the name it showed in its warning: the revision already ties
         // the index to the text, the name ties the request to what the person agreed to.
         'DELETE /api/places/:kind/:index': async (request, { kind, index }) => {
-            if (!(kind in KINDS) || !/^\d+$/.test(index)) throw new HttpError(404, `no place ${kind}/${index}`);
+            if (!Object.hasOwn(KINDS, kind) || !/^\d+$/.test(index)) throw new HttpError(404, `no place ${kind}/${index}`);
             const body = await readJson(request);
             const position = Number(index);
             let removed;
@@ -144,6 +147,19 @@ export function createEditorServer({
                 return planPlaceRemoval(seederFile(kind), kind, position, current.text);
             });
             return { json: { removed: { kind, name: removed.name, line: removed.line }, revision: revisionOf(plan.after) } };
+        },
+
+        // What the links of a place say about it (lib/autofill.js). Writes nothing: the page fills its
+        // form with the answer, and the usual routes save it.
+        'POST /api/autofill': async (request) => {
+            const body = await readJson(request);
+            if (typeof body.kind !== 'string' || !Object.hasOwn(KINDS, body.kind)) throw new HttpError(400, `no kind ${body.kind}`);
+            const link = (key) => (typeof body[key] === 'string' ? body[key].trim() : '');
+            const links = { googleMapsLink: link('google_maps_link'), tabelogLink: link('tabelog_link') };
+            if (!links.googleMapsLink && !links.tabelogLink) throw new HttpError(400, 'no Google Maps link and no Tabelog link to read');
+            const tags = body.tags ?? [];
+            if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) throw new HttpError(400, 'tags must be a list of texts');
+            return { json: await lookup({ kind: body.kind, ...links, tags, needName: body.need_name !== false }) };
         },
 
         'GET /api/reports': () => {

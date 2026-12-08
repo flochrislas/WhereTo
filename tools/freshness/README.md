@@ -219,9 +219,20 @@ npm run edit                 # http://127.0.0.1:8020/ ; Ctrl+C stops it
 npm run edit -- --port 8030  # another port
 ```
 
-A restaurant that is added, or that opens again, needs its payment tags (Tabelog, `doc/20-payment-methods.md`): without any, its page says nothing about paying.
+A restaurant that is added, or that opens again, needs its payment tags (Tabelog, `doc/20-payment-methods.md`): without any, its page says nothing about paying. **Autofill from the links** adds them.
+
+The top bar filters the list by text, kind, status, and **visited or not** (the places with `visited` false, to see what is still to visit). In the form of a new place `visited` is ticked by default.
 
 **Add a place** (the button of the top bar) opens a form with the usual keys of the kind; nothing is written until "Create", and the block goes after the last place of its seeder, with its `id` (the number in the place's addresses: the one after `HIGHEST_ID_GIVEN`, the constant of the seeder that records the highest id ever given and is raised with it, so the number of a deleted place is never given again; the id is shown greyed in the forms and never changes). **Delete this place…**, at the bottom of a place's form, asks for a confirmation that names the place, then removes its whole block with its tags and coordinates (a place that closed is better kept, with a `business_status`). The comments above a deleted block stay in the seeder. Both are refused when the place (for an addition, the last place of the seeder) is followed by code on its variable that is not right under its block, such as a second `attachTags` after a blank line or a call inside an `if`: change the seeder by hand then. The same goes for a place written inside an `if`, a loop or a closure, whatever its indentation, and for an addition when a `return` stands above the last place.
+
+**Autofill from the links**, in the form of a new place and in the form of a place of the list, reads the Google Maps link and the Tabelog link of the form and fills what is empty. A field that has a value is never changed; when a link says otherwise, the line under the button tells it ("type kept: Tabelog says "Ramen""). In the form of a new place nothing is written until "Create"; in the form of a place of the list what is filled is saved at once.
+
+| From | What |
+|---|---|
+| the Google Maps link | the name and the coordinates of the pin, read in the link itself: no Google API call, no key. A short link (`maps.app.goo.gl`) is followed to the full one. A name in Japanese is not taken, nor the address or the coordinates that the link of a dropped pin carries in place of a name, and the link of a search or of a route gives no coordinates |
+| the Tabelog page | the Japanese name without its branch (none when Tabelog's name has no kana or kanji), the location ("Shibuya, Dogenzaka", for the towns of Shibuya ward the tool knows), the type (from the first cuisine, when the tool knows it), the status when the page says closed, temporarily closed or moved (an open page confirms nothing: `OPERATIONAL` is for `check`), the official website, and for a restaurant the payment tags; the coordinates and, for a form without a name, the romanised name of the English page, when there is no Google Maps link |
+
+The Google place id is not filled: `npm run check` finds it. `cash only` is added only when Tabelog refuses cards and accepts nothing else, to a restaurant with no payment tag, and removed when Tabelog now names a way to pay. A payment method always comes with its kind (`VISA` with `credit card`). A value for a key the form has no field for (a kind that lacks the key) is told there too. An address or a cuisine the tool has no word for is told under the button, to fill by hand (the two tables are in `lib/autofill.js`).
 
 The page only answers on this machine. Every save re-reads the seeder and refuses an edit made from a page that saw an older text ("changed on disk": the page reloads and marks in red the edits to enter again). Review with `git diff source/database/seeders` or the Diff button; undo a line by hand or with `git checkout -p source/database/seeders`. The page's own tests are in `e2e/tests/editor.spec.js` (Playwright, they start the server themselves).
 
@@ -247,6 +258,7 @@ Nothing on the page is kept but the status; the pass is a read of a public page,
 | `names.js` | the `names` command, from OpenStreetMap or (`--tabelog`) from the Tabelog pages |
 | `edit.js`, `editor/index.html` | the `edit` command: the server and the page |
 | `tabelog.js` | the `tabelog` command: the second opinion on the unsure and not-found places |
+| `lib/autofill.js` | what the Google Maps link and the Tabelog page of a place say, in the words of the seeders, for the Autofill button of `edit` |
 | `lib/seeders.js` | reads the places from the seeders, and edits a place: the `name_ja`, `business_status` and `google_place_id` keys for `apply` and `names`, any key, the tags and the coordinates, a new place and a removed one for `edit` (prepare and verify in memory, then write) |
 | `lib/php-structure.js` | a small lexer of PHP: the braces around a place, so that a place is added or removed only where it stands right in the body of a method |
 | `lib/classify.js` | the verdict: name comparison (near misses, the Japanese comparison), distance (haversine), rules above |
