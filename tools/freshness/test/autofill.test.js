@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_SEEDERS_DIR } from '../lib/seeders.js';
-import { parseGoogleMapsLink, expandGoogleMapsLink, locationOf, typeOf, paymentTags, mergePaymentTags, parseTabelogPage, autofill, PAYMENT_TAGS } from '../lib/autofill.js';
+import { parseGoogleMapsLink, expandGoogleMapsLink, locationOf, typeOf, paymentTags, mergePaymentTags, parseTabelogPage, autofill, googlePlaceId, PAYMENT_TAGS } from '../lib/autofill.js';
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const OPEN = fixture('tabelog-autofill.html');
@@ -180,7 +180,7 @@ test('both links: Google gives the name and the coordinates, Tabelog the rest', 
     const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: TABELOG }, { fetch });
     assert.deepEqual(result.fields.name, { value: 'Hakata Furyu', source: 'Google Maps' });
     assert.deepEqual(result.fields.name_ja, { value: '博多風龍', source: 'Tabelog' });
-    assert.deepEqual(Object.keys(result.fields), ['name', 'name_ja', 'location', 'type', 'official_website']);
+    assert.deepEqual(Object.keys(result.fields), ['name', 'google_place_id', 'name_ja', 'location', 'type', 'official_website']);
     assert.deepEqual([result.lat, result.lon, result.coordinatesSource], [35.6585287, 139.6984743, 'Google Maps']);
     assert.equal(result.tags.added.length, 7);
     assert.deepEqual(result.notes, []);
@@ -265,4 +265,166 @@ test('what Tabelog says and the tables do not know is told in a note', async () 
 test('every payment tag the autofill can give is a tag of the restaurants', () => {
     const seeder = readFileSync(join(DEFAULT_SEEDERS_DIR, 'RestaurantTagsTableSeeder.php'), 'utf8');
     for (const tag of PAYMENT_TAGS) assert.ok(seeder.includes(`'label' => '${tag}'`), tag);
+});
+
+test('the Google place id is the id of the place in the link, written as Google writes its ids', () => {
+    // Coins Bar: the id `check` got from Google for the place of this link.
+    const coins = 'https://www.google.com/maps/place/Coins+Bar/@35.6620286,139.6950236,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca9415924a3:0xb1f01b371af5fcc4!8m2!3d35.6620243!4d139.6972123';
+    assert.equal(googlePlaceId(coins), 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+    // A link opened from a search names the places of the search first: the id is the one of the last pin.
+    const fromSearch = 'https://www.google.com/maps/place/Coins+Bar/@35.66,139.69,17z/data=!3m1!1s0x60188b5629325fa5:0x59eb6bd6fac9b856!8m2!3d35.5!4d139.5!4m5!3m4!1s0x60188ca9415924a3:0xb1f01b371af5fcc4!8m2!3d35.6620243!4d139.6972123!16s%2Fg%2F1tf';
+    assert.equal(googlePlaceId(fromSearch), 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+    // The place of the last pin has no id in the link: the one of a place of the search is not its id.
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/A/@35.66,139.69,17z/data=!3m1!1s0x60188b5629325fa5:0x59eb6bd6fac9b856!8m2!3d35.5!4d139.5!4m3!8m2!3d35.6620243!4d139.6972123'), null);
+    // No id in the link, an id that is not one of a place (!5s), a link that is not Google Maps.
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/A/@35.1,139.1,17z'), null);
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/A/@35.1,139.1,17z/data=!3m1!5s0x60188b5798ff35db:0xf0e11d7ff4e9fb47'), null);
+    assert.equal(googlePlaceId('https://www.google.com/maps/search/ramen/@35.1,139.1,15z/data=!1s0x60188ca9415924a3:0xb1f01b371af5fcc4'), null);
+    assert.equal(googlePlaceId('https://example.com/maps/place/A/data=!1s0x60188ca9415924a3:0xb1f01b371af5fcc4'), null);
+    // A link whose data part was percent-encoded on the way, and an id that ends the path before a query
+    assert.equal(googlePlaceId(coins.replaceAll('!', '%21').replaceAll(':0x', '%3A0x')), 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/Coins+Bar/data=!4m2!3m1!1s0x60188ca9415924a3:0xb1f01b371af5fcc4?entry=ttu'), 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+    assert.equal(googlePlaceId(coins.replace('0x60188ca9415924a3', '0x60188CA9415924A3')), 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+    // An old link names its place by the second number alone (0x0:0x…): half an id is not an id.
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/A/@35.1,139.1,17z/data=!4m2!3m1!1s0x0:0xb1f01b371af5fcc4'), null);
+    assert.equal(googlePlaceId('https://www.google.com/maps/place/A/@35.1,139.1,17z/data=!4m2!3m1!1s0x60188ca9415924a3:0x0'), null);
+});
+
+test('a link with its "!" encoded gives the same pin as the same id', async () => {
+    const encoded = GOOGLE.replaceAll('!', '%21').replaceAll(':0x', '%3A0x');
+    assert.deepEqual(parseGoogleMapsLink(encoded), parseGoogleMapsLink(GOOGLE));
+    // Encoded in part, with the pin of another place of the search first: the last pin, and its id
+    const mixed = 'https://www.google.com/maps/place/Coins+Bar/@35.66,139.69,17z/data=!3m1!1s0x60188b5629325fa5:0x59eb6bd6fac9b856!8m2!3d35.5!4d139.5%214m5%213m4%211s0x60188ca9415924a3:0xb1f01b371af5fcc4%218m2%213d35.6620243%214d139.6972123';
+    const result = await autofill({ kind: 'stores', googleMapsLink: mixed, tabelogLink: '' }, { fetch: fakeFetch({}).fetch });
+    assert.deepEqual([result.lat, result.lon, result.coordinatesSource], [35.6620243, 139.6972123, 'Google Maps']);
+    assert.equal(result.fields.google_place_id.value, 'ChIJoyRZQamMGGARxPz1Gjcb8LE');
+});
+
+test('the link of an address gives no Google place id: its numbers are those of the address', async () => {
+    const address = 'https://www.google.com/maps/place/2+Chome-8-8+Dogenzaka,+Shibuya,+Tokyo/@35.1,139.1,17z/data=!3m1!4b1!4m5!3m4!1s0x60188ca9415924a3:0xb1f01b371af5fcc4!8m2!3d35.6585287!4d139.6984743';
+    const result = await autofill({ kind: 'stores', googleMapsLink: address, tabelogLink: '' }, { fetch: fakeFetch({}).fetch });
+    assert.equal(result.fields.google_place_id, undefined);
+    assert.equal(result.lat, 35.6585287);
+});
+
+test('the Google link gives the Google place id', async () => {
+    const { fetch } = fakeFetch({ [TABELOG]: OPEN });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: TABELOG }, { fetch });
+    assert.deepEqual(result.fields.google_place_id, { value: 'ChIJpV8yKVaLGGARVrjJ-tZr61k', source: 'Google Maps link' });
+});
+
+// The search of Tabelog: the addresses asked for a keyword, and a page of results.
+// No waiting in the tests: the pause between two requests of a search is replaced.
+const NO_PAUSE = async () => {};
+const search = (keyword, area = 'A1303/') => `https://tabelog.com/tokyo/${area}rstLst/?sw=${encodeURIComponent(keyword)}`;
+const results = (...links) => links.map((link) => `<a class="list-rst__rst-name-target" href="${link}">店</a>`).join('');
+const FAR = 'https://tabelog.com/tokyo/A1303/A130301/13000001/';
+const farPage = '<script type="application/ld+json">{"@type":"Restaurant","name":"博多風龍 新宿店","geo":{"latitude":35.69,"longitude":139.70}}</script>';
+
+test('no Tabelog link: the page is searched by name and kept when it is on the pin of Google', async () => {
+    const { fetch, asked } = fakeFetch({ [search('博多風龍')]: results(FAR, TABELOG), [FAR]: farPage, [TABELOG]: OPEN });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch, pause: NO_PAUSE });
+    assert.deepEqual(result.fields.tabelog_link, { value: TABELOG, source: 'Tabelog search' });
+    // The page found is read like a link of the form, and only once.
+    assert.deepEqual(result.fields.name_ja, { value: '博多風龍', source: 'Tabelog' });
+    assert.deepEqual(result.fields.type, { value: 'Ramen', source: 'Tabelog' });
+    assert.deepEqual(asked, [search('博多風龍'), FAR, TABELOG]);
+    // The search may have found another shop of the street: the note names the page, for a look
+    assert.deepEqual(result.notes, ['Tabelog search: found 博多風龍 渋谷店, 1 m from the pin: check it is the place']);
+    // The payment tags of the page found come with it, as for a link of the form.
+    assert.deepEqual(result.tags.added, ['credit card', 'VISA', 'Mastercard', 'JCB', 'e-money', 'Suica', 'iD']);
+});
+
+test('the keyword of the search: the Japanese name of the Google link, else the names of the form', async () => {
+    const japanese = 'https://www.google.com/maps/place/%E5%85%89%E9%86%A4/@35.6585,139.6984,21z/data=!4m5!3m4!1s0x1:0x2!8m2!3d35.6585287!4d139.6984743';
+    const first = fakeFetch({ [search('光醤')]: results(TABELOG), [TABELOG]: OPEN });
+    assert.equal((await autofill({ kind: 'bars', googleMapsLink: japanese, tabelogLink: '', nameJa: '別の名', needName: false }, { fetch: first.fetch, pause: NO_PAUSE })).fields.tabelog_link.value, TABELOG);
+    const latin = fakeFetch({ [search('Furyu Ramen')]: results(TABELOG), [TABELOG]: OPEN });
+    assert.equal((await autofill({ kind: 'bars', googleMapsLink: GOOGLE, tabelogLink: '', name: 'Furyu Ramen', needName: false }, { fetch: latin.fetch, pause: NO_PAUSE })).fields.tabelog_link.value, TABELOG);
+    const link = fakeFetch({ [search('Hakata Furyu')]: results(TABELOG), [TABELOG]: OPEN });
+    assert.equal((await autofill({ kind: 'bars', googleMapsLink: GOOGLE, tabelogLink: '', needName: false }, { fetch: link.fetch, pause: NO_PAUSE })).fields.tabelog_link.value, TABELOG);
+});
+
+test('no page within 100 m in the area: all of Tokyo is searched, then a note says nothing was found', async () => {
+    const wide = fakeFetch({ [search('博多風龍')]: results(FAR), [FAR]: farPage, [search('博多風龍', '')]: results(FAR, TABELOG), [TABELOG]: OPEN });
+    const found = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch: wide.fetch, pause: NO_PAUSE });
+    assert.equal(found.fields.tabelog_link.value, TABELOG);
+    assert.deepEqual(wide.asked, [search('博多風龍'), FAR, search('博多風龍', ''), TABELOG]); // a page already read is not read again
+    const none = fakeFetch({ [search('博多風龍')]: results(FAR), [FAR]: farPage, [search('博多風龍', '')]: results(FAR) });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch: none.fetch, pause: NO_PAUSE });
+    assert.equal(result.fields.tabelog_link, undefined);
+    assert.equal(result.fields.name_ja, undefined);
+    assert.deepEqual(result.notes, ['Tabelog: no page found within 100 m of the pin for "博多風龍"']);
+    // Only the first three results of a search are read.
+    const many = [1, 2, 3, 4].map((n) => `https://tabelog.com/tokyo/A1303/A130301/1300000${n}/`);
+    const long = fakeFetch({ [search('博多風龍')]: results(...many), ...Object.fromEntries(many.map((link) => [link, farPage])) });
+    await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch: long.fetch, pause: NO_PAUSE });
+    assert.deepEqual(long.asked, [search('博多風龍'), ...many.slice(0, 3), search('博多風龍', '')]);
+});
+
+test('of the results near the pin, the nearest is the place, whatever their order', async () => {
+    // Two shops of the same street: 60 m away first in the results, then the one on the pin
+    const NEAR = 'https://tabelog.com/tokyo/A1303/A130301/13000002/';
+    const nearPage = '<script type="application/ld+json">{"@type":"Restaurant","name":"博多風龍 渋谷東口店","geo":{"latitude":35.65907,"longitude":139.6984743}}</script>';
+    const { fetch, asked } = fakeFetch({ [search('博多風龍')]: results(NEAR, FAR, TABELOG), [NEAR]: nearPage, [FAR]: farPage, [TABELOG]: OPEN });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch, pause: NO_PAUSE });
+    assert.equal(result.fields.tabelog_link.value, TABELOG);
+    assert.deepEqual(asked, [search('博多風龍'), NEAR, FAR, TABELOG]);
+    // Alone near the pin, the shop 60 m away is taken, and the note gives its distance
+    const alone = fakeFetch({ [search('博多風龍')]: results(NEAR, FAR), [NEAR]: nearPage, [FAR]: farPage });
+    const other = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch: alone.fetch, pause: NO_PAUSE });
+    assert.equal(other.fields.tabelog_link.value, NEAR);
+    assert.deepEqual(other.notes, ['Tabelog search: found 博多風龍 渋谷東口店, 60 m from the pin: check it is the place']);
+});
+
+test('the requests of a search are spaced: a pause before each one but the first', async () => {
+    const pauses = [];
+    const { fetch } = fakeFetch({ [search('博多風龍')]: results(FAR, TABELOG), [FAR]: farPage, [TABELOG]: OPEN });
+    await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch, pause: async (ms) => { pauses.push(ms); } });
+    assert.deepEqual(pauses, [500, 500]); // the search, then two pages
+});
+
+test('a search that fails is a note; a result that cannot be read is skipped', async () => {
+    const down = fakeFetch({});
+    const failed = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', needName: false }, { fetch: down.fetch, pause: NO_PAUSE });
+    assert.deepEqual(failed.notes, ['Tabelog: HTTP 404 (search)']);
+    assert.equal(failed.fields.name.value, 'Hakata Furyu');
+    const broken = fakeFetch({ [search('Hakata Furyu')]: results(FAR, TABELOG), [TABELOG]: OPEN });
+    assert.equal((await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', needName: false }, { fetch: broken.fetch, pause: NO_PAUSE })).fields.tabelog_link.value, TABELOG);
+});
+
+test('nothing found while results could not be read: the note says so', async () => {
+    const SECOND = 'https://tabelog.com/tokyo/A1303/A130301/13000003/';
+    const { fetch } = fakeFetch({ [search('博多風龍')]: results(FAR, SECOND), [search('博多風龍', '')]: results(FAR), [FAR]: farPage });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch, pause: NO_PAUSE });
+    assert.deepEqual(result.notes, ['Tabelog: no page found within 100 m of the pin for "博多風龍" (1 result could not be read: Tabelog: HTTP 404)']);
+});
+
+test('a closed page found by the search gives its link and nothing else', async () => {
+    // The shop that was at the address before ours is still on Tabelog, with its closure and its payment methods
+    const closed = OPEN.replace('<body>', '<body><div class="c-alert is-warning rst-status-alert"><p class="c-alert__message">このお店は現在閉店しております。</p></div>');
+    assert.equal(parseTabelogPage(closed).business_status, 'CLOSED_PERMANENTLY');
+    const { fetch } = fakeFetch({ [search('博多風龍')]: results(TABELOG), [TABELOG]: closed });
+    const result = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: '', nameJa: '博多風龍', needName: false }, { fetch, pause: NO_PAUSE });
+    assert.deepEqual(Object.keys(result.fields).sort(), ['google_place_id', 'name', 'tabelog_link']);
+    assert.equal(result.tags, null);
+    assert.deepEqual(result.notes, ['Tabelog search: found 博多風龍 渋谷店, 1 m from the pin, but its page says CLOSED_PERMANENTLY: only the link is filled, check it is the place']);
+    // The same page as the link of the form is the word of the user: it is read whole
+    const typed = await autofill({ kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: TABELOG, needName: false }, { fetch });
+    assert.equal(typed.fields.business_status.value, 'CLOSED_PERMANENTLY');
+});
+
+test('Tabelog is not searched for a store or a karaoke, without the pin of Google, or when the form has a Tabelog link', async () => {
+    const view = 'https://www.google.com/maps/place/Hakata+Furyu/@35.6585187,139.6983918,21z';
+    for (const asked of [
+        { kind: 'stores', googleMapsLink: GOOGLE, tabelogLink: '' },
+        { kind: 'karaokes', googleMapsLink: GOOGLE, tabelogLink: '' },
+        { kind: 'restaurants', googleMapsLink: view, tabelogLink: '' },
+        { kind: 'restaurants', googleMapsLink: GOOGLE, tabelogLink: 'https://example.com/' },
+    ]) {
+        const { fetch, asked: fetched } = fakeFetch({});
+        const result = await autofill({ ...asked, needName: false }, { fetch });
+        assert.deepEqual(fetched, [], JSON.stringify(asked));
+        assert.equal(result.fields.tabelog_link, undefined);
+    }
 });

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { tabelogStatus, tabelogVerdict, fetchTabelogStatus, tabelogJapaneseLink, tabelogPageInfo, withoutBranch, fetchTabelogNames } from '../lib/tabelog.js';
+import { tabelogStatus, tabelogVerdict, fetchTabelogStatus, tabelogJapaneseLink, tabelogPageInfo, withoutBranch, fetchTabelogNames, tabelogSearchResults, searchTabelog } from '../lib/tabelog.js';
 import { runTabelog } from '../tabelog.js';
 import { readSeeder } from '../lib/seeders.js';
 
@@ -291,4 +291,42 @@ test('a second pass with nothing left to read counts no page and no missing link
 test('the English words of a Tabelog page are read whatever their case', () => {
     assert.equal(tabelogStatus('<title>【Permanently Closed】Furyu</title>'), 'closed');
     assert.equal(tabelogStatus('<div class="rst-status-alert">This restaurant is Temporarily Closed.</div>'), 'temporarily_closed');
+});
+
+// A page of search results, as Tabelog writes its list (each restaurant is there twice).
+const resultsPage = (...rows) => rows.map(([link, name]) => `<a class="list-rst__rst-name-target cpy-rst-name" target="_blank" rel="noopener" href="${link}">${name}</a>`).join('\n');
+
+test('the results of a Tabelog search are its restaurants, once each, in the order of the page', () => {
+    const html = resultsPage(
+        ['https://tabelog.com/tokyo/A1303/A130301/13240890/', 'つじ田 渋谷フクラス店'],
+        ['https://tabelog.com/tokyo/A1303/A130301/13240890/', 'つじ田 渋谷フクラス店'],
+        ['https://tabelog.com/tokyo/A1303/A130301/13115517/', 'Oysterbar&amp;Wine BELON 渋谷店'],
+        ['https://example.com/tokyo/A1303/A130301/1/', 'not a Tabelog page'],
+    );
+    assert.deepEqual(tabelogSearchResults(html), [
+        { link: 'https://tabelog.com/tokyo/A1303/A130301/13240890/', name: 'つじ田 渋谷フクラス店' },
+        { link: 'https://tabelog.com/tokyo/A1303/A130301/13115517/', name: 'Oysterbar&Wine BELON 渋谷店' },
+    ]);
+    assert.deepEqual(tabelogSearchResults('<html><title>食べログ</title></html>'), []);
+});
+
+test('the results are read in the markup of a page saved from Tabelog', () => {
+    // The first two results of https://tabelog.com/tokyo/A1303/rstLst/?sw=つじ田, saved in December 2026
+    const html = readFileSync(new URL('./fixtures/tabelog-search.html', import.meta.url), 'utf8');
+    assert.deepEqual(tabelogSearchResults(html), [
+        { link: 'https://tabelog.com/tokyo/A1303/A130301/13240890/', name: 'つじ田 渋谷フクラス店' },
+        { link: 'https://tabelog.com/tokyo/A1303/A130302/13303677/', name: 'つじ田 恵比寿店' },
+    ]);
+});
+
+test('a Tabelog search asks for the keyword in an area of Tokyo, or in all of Tokyo', async () => {
+    const asked = [];
+    const fetch = async (url) => { asked.push(url); return new Response(resultsPage(['https://tabelog.com/tokyo/A1303/A130301/13240890/', 'つじ田']), { status: 200 }); };
+    assert.deepEqual(await searchTabelog('つじ田 渋谷', { fetch, area: 'A1303' }), [{ link: 'https://tabelog.com/tokyo/A1303/A130301/13240890/', name: 'つじ田' }]);
+    await searchTabelog('つじ田', { fetch });
+    assert.deepEqual(asked, [
+        'https://tabelog.com/tokyo/A1303/rstLst/?sw=%E3%81%A4%E3%81%98%E7%94%B0%20%E6%B8%8B%E8%B0%B7',
+        'https://tabelog.com/tokyo/rstLst/?sw=%E3%81%A4%E3%81%98%E7%94%B0',
+    ]);
+    await assert.rejects(searchTabelog('x', { fetch: async () => new Response('no', { status: 503 }) }), /Tabelog: HTTP 503/);
 });

@@ -55,6 +55,11 @@ test('serves the page and lists the places with a revision and the known keys pe
     // The page takes the type of each key from the server: one table, no drift.
     assert.deepEqual(body.types.location, { type: 'text', nullable: false });
     assert.deepEqual(body.types.lunch_price, { type: 'number', nullable: true });
+    assert.deepEqual(body.scales.restaurants.score_price, ['overpriced', 'correct', 'great deal']); // the reminder next to a score field
+    // The tags to choose from, per kind, with the names of their groups
+    assert.deepEqual(body.tags.restaurants[0], { label: 'ramen', group: '100' });
+    assert.deepEqual(body.tags.karaokes, []);
+    assert.equal(body.tagGroups.restaurants['100'], 'dishes');
 });
 
 test('the page cannot be framed by another site', async () => {
@@ -339,10 +344,10 @@ test('autofill hands the links of the form to the lookup and writes nothing', as
     const lookup = async (links) => { asked.push(links); return { fields: { name_ja: { value: '店', source: 'Tabelog' } }, lat: 35.6, lon: 139.7, coordinatesSource: 'Google Maps', tags: null, notes: [] }; };
     const ws = await workspace({ lookup });
     const before = ws.revision();
-    const { status, body } = await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', google_maps_link: ' https://www.google.com/maps/place/A ', tabelog_link: null, tags: ['ramen'] } });
+    const { status, body } = await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants', google_maps_link: ' https://www.google.com/maps/place/A ', tabelog_link: null, tags: ['ramen'], name: ' A ', name_ja: 5 } });
     assert.equal(status, 200);
     assert.equal(body.fields.name_ja.value, '店');
-    assert.deepEqual(asked, [{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/A', tabelogLink: '', tags: ['ramen'], needName: true }]);
+    assert.deepEqual(asked, [{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/A', tabelogLink: '', tags: ['ramen'], needName: true, name: 'A', nameJa: '' }]);
     assert.equal(ws.revision(), before);
     assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'restaurants' } })).status, 400);
     assert.equal((await ws.api('/api/autofill', { method: 'POST', body: { kind: 'hotels', tabelog_link: 'https://tabelog.com/x/' } })).status, 400);

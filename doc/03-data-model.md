@@ -19,7 +19,7 @@ All four place tables share the same core: `id`, `created_at`, `updated_at`, `na
 | `bars` | `type`, `visited`, `visit_date`, `tabelog_link`, `score`, `score_place`, `score_mingling`, `score_price` |
 | `karaokes` | `area`, `visited`, `visit_date`, `score` |
 
-The score scales are documented as tooltips in `restaurants/details.blade.php`.
+The scales of the restaurant scores are in `App\Support\Scores`, and shown to the visitor from the details and the list ([21-score-scales.md](21-score-scales.md)).
 
 ### Tags
 

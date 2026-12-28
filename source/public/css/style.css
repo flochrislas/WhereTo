@@ -1068,6 +1068,195 @@ span.tag {
 }
 
 /*********************************************/
+/*              SCORE SCALES                 */
+/*********************************************/
+/* What the scores mean (doc/21-score-scales.md): a tile of the details opens the scale of its score under the row,
+   and the "?" of the list opens the legend of every column. Each takes the colour of its score. */
+.cost { --scale-color: var(--color-cost); }
+.dst { --scale-color: var(--color-dst); }
+.lunch { --scale-color: var(--color-lunch); }
+.food { --scale-color: var(--color-food); }
+.place { --scale-color: var(--color-place); }
+.price { --scale-color: var(--color-price); }
+.date { --scale-color: var(--color-date); }
+
+/* The tiles are buttons, with the look of the other details */
+button.detail {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border-radius: 0; /* square like the details that are not buttons */
+  cursor: pointer;
+}
+button.detail[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--scale-color) 22%, transparent);
+}
+
+.scalePanels {
+  margin: 0 .25rem;
+}
+.scalePanel {
+  margin: .3rem 0;
+  padding: .5rem .6rem .55rem;
+  border: .1rem solid var(--scale-color);
+  border-left-width: .35rem;
+  font-size: .85rem;
+  text-align: left;
+  animation: scaleIn .18s ease-out;
+}
+.scalePanel[hidden] {
+  display: none;
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: translateY(-.3rem); }
+  to { opacity: 1; transform: none; }
+}
+.scaleTitle {
+  color: var(--scale-color);
+  font-weight: 600;
+}
+.scaleLabel {
+  display: inline-block;
+  min-width: 3.2rem;
+  margin-right: .3rem;
+  text-transform: lowercase;
+  font-weight: 100;
+}
+.scaleLevels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  list-style: none;
+  margin: .45rem 0 0;
+  padding: 0;
+}
+.scaleLevels li {
+  padding: .18rem .55rem;
+  border: .08rem solid color-mix(in srgb, var(--scale-color) 50%, transparent);
+  border-radius: 1rem;
+  color: var(--color-txt-content);
+  white-space: nowrap;
+}
+.scaleValue {
+  font-weight: 700;
+  color: var(--scale-color);
+}
+/* The value of the place: filled with the colour of the score. Its text is the one that reads on that colour
+   (4.5:1 at least): black on the bright colours of the dark theme, white on the deep ones of the light theme,
+   but for the lighter blue of "place". */
+.scalePanel {
+  --scale-current-txt: #000000;
+}
+:root[data-theme="light"] .scalePanel {
+  --scale-current-txt: #ffffff;
+}
+:root[data-theme="light"] .scalePanel.place {
+  --scale-current-txt: #000000;
+}
+.scaleLevels li[aria-current="true"] {
+  background: var(--scale-color);
+  border-color: var(--scale-color);
+  color: var(--scale-current-txt);
+  font-weight: 600;
+}
+.scaleLevels li[aria-current="true"] .scaleValue {
+  color: inherit;
+}
+
+/* The "?" of the list header, after "Name & Type" */
+.legendButton {
+  position: relative;
+  float: right;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-height: 0; /* a small circle; its tap target is the ::after below */
+  padding: 0;
+  border: .08rem solid var(--color-txt-default);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-txt-default);
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+/* The usual 44px tap target around the small circle */
+.legendButton::after {
+  content: "";
+  position: absolute;
+  inset: -.7rem;
+}
+
+/* The legend: a sheet at the bottom of a phone, a box in the middle of a wider screen */
+#scoreLegend {
+  width: 100%;
+  max-width: 100%;
+  max-height: 85vh;
+  max-height: 85dvh; /* the bar of a phone's browser is not part of the screen */
+  margin: auto 0 0;
+  padding: 0;
+  border: none;
+  border-top: .15rem solid var(--color-teal);
+  border-radius: .9rem .9rem 0 0;
+  background: var(--bg-color-inner);
+  color: var(--color-txt-content);
+  overflow: hidden; /* the body scrolls, so its scrollbar is not the dialog itself (a click there must not close it) */
+}
+#scoreLegend[open] {
+  animation: legendIn .22s ease-out;
+}
+@keyframes legendIn {
+  from { transform: translateY(2rem); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+#scoreLegend::backdrop {
+  background: rgba(0, 0, 0, .6);
+}
+.legendBody {
+  max-height: 85vh;
+  max-height: 85dvh;
+  box-sizing: border-box;
+  padding: .7rem .8rem 1rem;
+  overflow-y: auto;
+}
+.legendBody .scalePanel {
+  animation: none;
+}
+.legendHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .4rem;
+}
+.legendHeader h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-txt-default);
+}
+.legendClose {
+  width: 2.75rem;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  color: var(--color-txt-default);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media screen and (min-width: 680px) {
+  #scoreLegend {
+    width: 30rem;
+    max-width: calc(100% - 2rem);
+    margin: auto;
+    border: .1rem solid var(--color-teal);
+    border-radius: .6rem;
+  }
+}
+
+/*********************************************/
 /*            GENERAL CLASSES                */
 /*********************************************/
 

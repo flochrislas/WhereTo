@@ -11,8 +11,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseSeederFull, revisionOf, planPlaceEdit, planPlaceAdd, planPlaceRemoval, KINDS, DEFAULT_SEEDERS_DIR } from './lib/seeders.js';
-import { validateEdit, validateNewPlace, mapReport, knownKeys, templateKeys, reportKind, KEY_TYPES, reportLabel } from './lib/editor.js';
+import { readTags, parseSeederFull, revisionOf, planPlaceEdit, planPlaceAdd, planPlaceRemoval, KINDS, DEFAULT_SEEDERS_DIR } from './lib/seeders.js';
+import { validateEdit, validateNewPlace, mapReport, knownKeys, templateKeys, reportKind, KEY_TYPES, SCORE_SCALES, TAG_GROUPS, reportLabel } from './lib/editor.js';
 import { autofill } from './lib/autofill.js';
 import { writePlanSafely, SeederChangedError, runCommand, isMain, DEFAULT_REPORTS_DIR, REPO_ROOT } from './lib/cli.js';
 
@@ -101,7 +101,9 @@ export function createEditorServer({
             const revisions = Object.fromEntries(Object.keys(KINDS).map((kind, i) => [kind, read[i].revision]));
             const keys = Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, knownKeys(kind, places)]));
             const templates = Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, templateKeys(kind, places)]));
-            return { json: { places, revisions, keys, templates, types: KEY_TYPES } };
+            // The tags of each kind, from its tag seeder: the page offers them under the tags of a place
+            const tags = Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, readTags(seedersDir, kind)]));
+            return { json: { places, revisions, keys, templates, types: KEY_TYPES, scales: SCORE_SCALES, tags, tagGroups: TAG_GROUPS } };
         },
 
         'PATCH /api/places/:kind/:index': async (request, { kind, index }) => {
@@ -109,7 +111,7 @@ export function createEditorServer({
             const body = await readJson(request);
             const edit = { fields: body.fields, tags: body.tags, lat: body.lat, lon: body.lon };
             try {
-                validateEdit(edit);
+                validateEdit(edit, kind);
             } catch (error) {
                 throw new HttpError(400, error.message);
             }
@@ -127,7 +129,7 @@ export function createEditorServer({
             const body = await readJson(request);
             const place = { fields: body.fields, tags: body.tags ?? [], lat: body.lat, lon: body.lon };
             const plan = change(kind, body, (current) => {
-                validateNewPlace(place, knownKeys(kind, current.places));
+                validateNewPlace(place, knownKeys(kind, current.places), kind);
                 return planPlaceAdd(seederFile(kind), kind, place, current.text);
             });
             return { json: { place: parseSeederFull(plan.after, kind)[plan.index], revision: revisionOf(plan.after) } };
@@ -159,7 +161,9 @@ export function createEditorServer({
             if (!links.googleMapsLink && !links.tabelogLink) throw new HttpError(400, 'no Google Maps link and no Tabelog link to read');
             const tags = body.tags ?? [];
             if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) throw new HttpError(400, 'tags must be a list of texts');
-            return { json: await lookup({ kind: body.kind, ...links, tags, needName: body.need_name !== false }) };
+            // The names of the form: the words to search Tabelog with, when the place has no Tabelog link.
+            const names = { name: link('name'), nameJa: link('name_ja') };
+            return { json: await lookup({ kind: body.kind, ...links, tags, needName: body.need_name !== false, ...names }) };
         },
 
         'GET /api/reports': () => {

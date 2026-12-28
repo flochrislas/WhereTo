@@ -83,6 +83,86 @@ test.describe('Seeder editor', () => {
     await expect(page.locator('tr.form [data-key="location"]')).toHaveValue('Shibuya'); // the value on disk, not the lost one
   });
 
+  test('a score field of a restaurant reminds its scale, in both forms; the scores of the other kinds have none', async ({ page }) => {
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const lunch = page.locator('tr.form [data-key="score_lunch"]');
+    await expect(page.locator('tr.form [data-scale-of="score_lunch"]')).toHaveText('0 horrible · 1 meh... · 2 good · 3 great · 4 excellent');
+    await expect(page.locator('tr.form [data-scale-of="score_food"]')).toHaveText('0 poor · 1 good · 2 delicious · 3 divine');
+    await expect(lunch).toHaveAttribute('min', '0');
+    await expect(lunch).toHaveAttribute('max', '4');
+    // The field still saves as before, with its message right after it
+    await lunch.fill('4');
+    await lunch.press('Enter');
+    await expect(page.locator('tr.form [data-key="score_lunch"] + .state')).toHaveText('saved');
+    expect(seeder()).toContain("'score_lunch' => 4,");
+    // A value outside the scale is refused before anything is sent
+    await lunch.fill('7');
+    await lunch.press('Enter');
+    await expect(page.locator('tr.form [data-key="score_lunch"] + .state')).toHaveText('must be a whole number from 0 to 4');
+    expect(seeder()).toContain("'score_lunch' => 4,");
+    // The price of a lunch is a number, not a score
+    await expect(page.locator('tr.form [data-scale-of="lunch_price"]')).toHaveCount(0);
+
+    // The form of a new restaurant has the reminders too; the one of a karaoke (a "score" without a written scale) none
+    await page.locator('#kind').selectOption('restaurants');
+    await page.getByRole('button', { name: 'Add a place' }).click();
+    await expect(page.locator('#newPlace [data-scale-of="score_lunch"]')).toHaveText('0 horrible · 1 meh... · 2 good · 3 great · 4 excellent');
+    await page.locator('#newPlace [data-new-kind]').selectOption('karaokes');
+    await expect(page.locator('#newPlace [data-key="score"]')).toBeVisible();
+    await expect(page.locator('#newPlace [data-scale-of]')).toHaveCount(0);
+  });
+
+  test('the tags of the kind are offered under the tags of a place: a click adds or removes one, and saves', async ({ page }) => {
+    await page.goto(base + '/');
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const picker = page.locator('tr.form .tagPicker');
+    const tags = page.locator('tr.form [data-tags]');
+    await expect(tags).toHaveValue('ramen, japanese');
+    // The tags of the tag seeder, in their groups, named for the restaurants; those of the place are pressed
+    await expect(picker.locator('.tagGroup')).toHaveCount(5);
+    await expect(picker.locator('.tagGroup').first()).toContainText('dishes');
+    await expect(picker.locator('.tagGroup').first().locator('button')).toHaveText(['ramen', 'pizza', 'pasta']);
+    await expect(picker.locator('button[aria-pressed="true"]')).toHaveText(['ramen', 'japanese']);
+    await expect(picker.locator('.unknownTags')).toBeHidden();
+
+    // A click adds the tag at the end and saves at once
+    await picker.getByRole('button', { name: 'pizza' }).click();
+    await expect(tags).toHaveValue('ramen, japanese, pizza');
+    await expect(page.locator('tr.form [data-tags] + .state')).toHaveText('saved');
+    expect(seeder()).toContain("$resto->attachTags(['ramen', 'japanese', 'pizza']);");
+    await expect(picker.getByRole('button', { name: 'pizza' })).toHaveAttribute('aria-pressed', 'true');
+    // A second click removes it
+    await picker.getByRole('button', { name: 'ramen' }).click();
+    await expect(tags).toHaveValue('japanese, pizza');
+    await expect(picker.getByRole('button', { name: 'ramen' })).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(seeder).toContain("$resto->attachTags(['japanese', 'pizza']);");
+
+    // A tag typed that the kind does not have is told (the site would drop it without a word); the picker follows the typing
+    await tags.fill('japanese, sooba');
+    await expect(picker.locator('.unknownTags')).toHaveText('Not a tag of the restaurants (the site ignores it): sooba');
+    await expect(picker.locator('button[aria-pressed="true"]')).toHaveText(['japanese']);
+  });
+
+  test('the tag picker of a new place fills its tags without writing; a kind without tags has no picker', async ({ page }) => {
+    await page.goto(base + '/');
+    await page.locator('#kind').selectOption('restaurants');
+    await page.getByRole('button', { name: 'Add a place' }).click();
+    const form = page.locator('#newPlace');
+    const before = seeder();
+    await form.locator('.tagPicker').getByRole('button', { name: 'ramen' }).click();
+    await form.locator('.tagPicker').getByRole('button', { name: 'VISA' }).click();
+    await expect(form.locator('[data-tags]')).toHaveValue('ramen, VISA');
+    await expect(form.locator('.tagPicker button[aria-pressed="true"]')).toHaveText(['ramen', 'VISA']);
+    await form.locator('.tagPicker').getByRole('button', { name: 'ramen' }).click();
+    await expect(form.locator('[data-tags]')).toHaveValue('VISA');
+    expect(seeder()).toBe(before);
+    // The fixtures have no tag seeder for the karaokes
+    await form.locator('[data-new-kind]').selectOption('karaokes');
+    await expect(form.locator('[data-tags]')).toBeVisible();
+    await expect(form.locator('.tagPicker')).toHaveCount(0);
+  });
+
   test('an emptied text key writes an empty string, an emptied score is refused', async ({ page }) => {
     await page.goto(base + '/');
     await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
@@ -465,7 +545,7 @@ test.describe('Seeder editor', () => {
     lookup = async (links) => {
       asked.push(links);
       return found({
-        fields: { name: { value: 'Menya', source: 'Google Maps' }, name_ja: { value: '麺屋', source: 'Tabelog' }, location: { value: 'Shibuya, Dogenzaka', source: 'Tabelog' }, type: { value: 'Ramen', source: 'Tabelog' }, area: { value: 'Shibuya', source: 'Tabelog' } },
+        fields: { name: { value: 'Menya', source: 'Google Maps' }, name_ja: { value: '麺屋', source: 'Tabelog' }, location: { value: 'Shibuya, Dogenzaka', source: 'Tabelog' }, type: { value: 'Ramen', source: 'Tabelog' }, area: { value: 'Shibuya', source: 'Tabelog' }, tabelog_link: { value: 'https://tabelog.com/tokyo/A1303/A130301/13000001/', source: 'Tabelog search' }, google_place_id: { value: 'ChIJnew', source: 'Google Maps link' } },
         lat: 35.6601, lon: 139.7002, coordinatesSource: 'Google Maps',
         tags: { list: ['ramen', 'credit card', 'VISA'], added: ['credit card', 'VISA'], removed: [] },
         notes: ['Tabelog: no type known for the cuisine x'],
@@ -483,26 +563,38 @@ test.describe('Seeder editor', () => {
 
     await form.locator('[data-key="google_maps_link"]').fill('https://www.google.com/maps/place/Menya/@35.6601,139.7002,17z');
     await form.locator('[data-key="type"]').fill('Noodles');
+    await form.locator('[data-key="name_ja"]').fill(' ');
     await form.locator('[data-tags]').fill('ramen');
     await form.getByRole('button', { name: 'Autofill from the links' }).click();
     await expect(form.locator('.actions .state')).toHaveText('filled: check, then Create');
-    expect(asked).toEqual([{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/Menya/@35.6601,139.7002,17z', tabelogLink: '', tags: ['ramen'], needName: true }]);
+    // The names of the form go with the links: the words of the search of Tabelog
+    expect(asked).toEqual([{ kind: 'restaurants', googleMapsLink: 'https://www.google.com/maps/place/Menya/@35.6601,139.7002,17z', tabelogLink: '', tags: ['ramen'], needName: true, name: '', nameJa: '' }]);
+    await expect(form.locator('[data-key="tabelog_link"]')).toHaveValue('https://tabelog.com/tokyo/A1303/A130301/13000001/');
+    await expect(form.locator('[data-key="google_place_id"]')).toHaveValue('ChIJnew');
     await expect(form.locator('[data-key="name"]')).toHaveValue('Menya');
     await expect(form.locator('[data-key="name_ja"]')).toHaveValue('麺屋');
     await expect(form.locator('[data-key="location"]')).toHaveValue('Shibuya, Dogenzaka');
     await expect(form.locator('[data-key="type"]')).toHaveValue('Noodles'); // typed: kept
     await expect(form.locator('[data-tags]')).toHaveValue('ramen, credit card, VISA');
     await expect(form.locator('[data-coords]')).toHaveValue('35.6601, 139.7002');
-    await expect(form.locator('.autofill')).toContainText('Filled: name (Google Maps); name_ja (Tabelog); location (Tabelog); coordinates (Google Maps); tags + credit card, VISA.');
+    await expect(form.locator('.autofill')).toContainText('Filled: name (Google Maps); name_ja (Tabelog); location (Tabelog); tabelog_link (Tabelog search); google_place_id (Google Maps link); coordinates (Google Maps); tags + credit card, VISA.');
     await expect(form.locator('.autofill')).toContainText('type kept: Tabelog says "Ramen".');
     await expect(form.locator('.autofill')).toContainText('area has no field in this form: Tabelog says "Shibuya".'); // a key of the karaokes
     await expect(form.locator('.autofill')).toContainText('Tabelog: no type known for the cuisine x.');
     expect(seeder()).toBe(before);
 
+    // Another id in the form than the one of the link: kept, and not worth a line (an old link has an older id)
+    await form.locator('[data-key="google_place_id"]').fill('ChIJfromCheck');
+    await form.getByRole('button', { name: 'Autofill from the links' }).click();
+    await expect(form.locator('.autofill')).toContainText('Filled: tags + credit card, VISA.');
+    await expect(form.locator('.autofill')).not.toContainText('google_place_id');
+    await expect(form.locator('[data-key="google_place_id"]')).toHaveValue('ChIJfromCheck');
+
     await form.getByRole('button', { name: 'Create' }).click();
     await expect(page.locator('#done')).toHaveText(/Added "Menya" to the restaurants/);
     const text = seeder();
-    expect(text).toContain("'name' => 'Menya',\n            'name_ja' => '麺屋',\n            'location' => 'Shibuya, Dogenzaka',\n            'type' => 'Noodles',");
+    expect(text).toContain("'name' => 'Menya',\n            'name_ja' => '麺屋',\n            'google_place_id' => 'ChIJfromCheck',\n            'location' => 'Shibuya, Dogenzaka',\n            'type' => 'Noodles',");
+    expect(text).toContain("'tabelog_link' => 'https://tabelog.com/tokyo/A1303/A130301/13000001/',");
     expect(text).toContain("$resto->attachTags(['ramen', 'credit card', 'VISA']);\n        $resto->fillCoordinatesFromString('35.6601, 139.7002');");
   });
 
@@ -562,6 +654,35 @@ test.describe('Seeder editor', () => {
     await expect(button).toBeEnabled();
     expect(seeder()).not.toContain('博多風龍');
     expect(seeder()).toContain("$resto->attachTags(['ramen']);\n        $resto->fillCoordinatesFromString('35.658545, 139.698468');");
+  });
+
+  test('autofill answers about the names it searched Tabelog with: a name corrected meanwhile', async ({ page }) => {
+    let release;
+    let held = new Promise(resolve => { release = resolve; });
+    lookup = async () => { await held; return found({ fields: { tabelog_link: { value: 'https://tabelog.com/x/', source: 'Tabelog search' }, type: { value: 'Ramen', source: 'Tabelog' } } }); };
+    await page.goto(base + '/');
+    // The form of a new place: the Japanese name is corrected while Tabelog is searched for the old one
+    await page.getByRole('button', { name: 'Add a place' }).click();
+    const form = page.locator('#newPlace');
+    await form.locator('[data-key="google_maps_link"]').fill('https://www.google.com/maps/place/Old');
+    await form.locator('[data-key="name_ja"]').fill('古い');
+    await form.getByRole('button', { name: 'Autofill from the links' }).click();
+    await form.locator('[data-key="name_ja"]').fill('新しい');
+    release();
+    await expect(form.locator('.actions .state')).toHaveText('a name changed meanwhile: try again');
+    await expect(form.locator('[data-key="tabelog_link"]')).toHaveValue('');
+    await form.getByRole('button', { name: 'Cancel' }).click();
+
+    // The form of a listed place: the name is being corrected, not saved yet; nothing is written
+    held = new Promise(resolve => { release = resolve; });
+    await page.locator('tr.row', { hasText: 'Hakata Furyu' }).click();
+    const button = page.locator('tr.form').getByRole('button', { name: 'Autofill from the links' });
+    await button.click();
+    await expect(button).toBeDisabled();
+    await page.locator('tr.form [data-key="name"]').fill('Hakata Ikkousha');
+    release();
+    await expect(page.locator('tr.form .actions .state').first()).toHaveText('the place changed meanwhile: try again');
+    expect(seeder()).not.toContain('https://tabelog.com/x/');
   });
 
   test('autofill answers about the links it was asked: a link corrected meanwhile, a text being typed', async ({ page }) => {

@@ -8,7 +8,7 @@ import { readAllSeeders, readAllSeedersFull, planPlaceAdd, planPlaceRemoval, par
 test('the reader reads every place of the real seeders, with coordinates', () => {
     const places = readAllSeeders(DEFAULT_SEEDERS_DIR);
     const count = (kind) => places.filter((p) => p.kind === kind).length;
-    assert.equal(count('restaurants'), 238);
+    assert.equal(count('restaurants'), 239);
     assert.equal(count('stores'), 48);
     assert.equal(count('bars'), 15);
     assert.equal(count('karaokes'), 4);
