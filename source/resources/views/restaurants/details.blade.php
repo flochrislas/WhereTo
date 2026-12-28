@@ -37,37 +37,28 @@
     <div id="detailLocation" class="detail" lang="en"><div>{{ $place->location }}</div></div>
 </div>
 
+{{-- The price and the five scores. Each tile is a button that opens, under the row, what its number means: the
+     scale of the score with the value of this place marked (App\Support\Scores, whereto.js toggleScale).
+     One panel at a time; they are in the page, so the standalone page and the stand-alone app have them too. --}}
+@php($scales = \App\Support\Scores::restaurant())
 <div class="detailRow">
-    <div class="detail cost"
-         absolute-tooltip="{{ __('Estimated price for a lunch') }}">
-      <div>{{ $place->lunch_price }}&yen;</div>
-    </div>
-    {{-- The tooltips break their lines at "&#xa;" (a newline in an attribute); in the translations it is a "\n" --}}
-    <div class="detail score lunch"
-         absolute-tooltip="{{ __("Global score for enjoying the lunch\n0: horrible, 1: whatever, 2: good, 3: great,\n4: excellent") }}">
-      <div class="label">{{ __('Lunch') }}</div>
-      <div class="grade">{{ $place->score_lunch }}/4</div>
-    </div>
-    <div class="detail score food"
-         absolute-tooltip="{{ __("How good is the food\n0: poor, 1: good, 2: delicious, 3: divine") }}">
-      <div class="label">{{ __('Food') }}</div>
-      <div class="grade">{{ $place->score_food }}/3</div>
-    </div>
-    <div class="detail score place"
-         absolute-tooltip="{{ __("How nice is the place\n0: horrid, 1: decent, 2: very nice,\n3: fantastic") }}">
-      <div class="label">{{ __('Place') }}</div>
-      <div class="grade">{{ $place->score_place }}/3</div>
-    </div>
-    <div class="detail score price"
-         absolute-tooltip="{{ __("How appropriate feels the price\n0: overpriced, 1: correct, 2: great deal") }}">
-      <div class="label">{{ __('Cost') }}</div>
-      <div class="grade">{{ $place->score_price }}/2</div>
-    </div>
-    <div class="detail score date"
-         absolute-tooltip="{{ __("How appropriate is it for a date\n0: bad, 1: decent, 2: great") }}">
-      <div class="label">{{ __('Date') }}</div>
-      <div class="grade">{{ $place->score_date }}/2</div>
-    </div>
+    <button type="button" class="detail cost"
+            data-scale="cost" aria-expanded="false" aria-controls="scale-cost">
+      <span>{{ $place->lunch_price }}&yen;</span>
+    </button>
+    @foreach ($scales as $key => $scale)
+    <button type="button" class="detail score {{ $key }}"
+            data-scale="{{ $key }}" aria-expanded="false" aria-controls="scale-{{ $key }}">
+      <span class="label">{{ $scale['label'] }}</span>
+      <span class="grade">{{ $place->{$scale['column']} }}/{{ count($scale['levels']) - 1 }}</span>
+    </button>
+    @endforeach
+</div>
+<div class="scalePanels">
+    <x-score-scale key="cost" :title="__('Estimated price for a lunch')" closed />
+    @foreach ($scales as $key => $scale)
+    <x-score-scale :key="$key" :title="$scale['title']" :levels="$scale['levels']" :current="$place->{$scale['column']}" closed />
+    @endforeach
 </div>
 
 <div class="detailRow">

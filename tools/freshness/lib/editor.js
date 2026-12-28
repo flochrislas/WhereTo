@@ -37,6 +37,26 @@ export const KEY_TYPES = {
 const SMALLINT = [-32768, 32767];
 const INTEGER_RANGES = { lunch_price: [-2147483648, 2147483647] };
 
+// The scale of each score, per kind: the word of each value from 0, so the last one is the highest
+// score. The page reminds them next to the field. They are the words the site shows to its visitors
+// (source/lang/en/scores.php: a test compares the two). Only the restaurants have written
+// scales; the scores of the other kinds get no reminder.
+export const SCORE_SCALES = {
+    restaurants: {
+        score_lunch: ['horrible', 'meh...', 'good', 'great', 'excellent'],
+        score_food: ['poor', 'good', 'delicious', 'divine'],
+        score_place: ['horrid', 'decent', 'very nice', 'fantastic'],
+        score_price: ['overpriced', 'correct', 'great deal'],
+        score_date: ['bad', 'decent', 'great'],
+    },
+};
+
+// The names of the groups of tags (readTags of lib/seeders.js), per kind, for the tag picker of the
+// page: the types of RestaurantTagsTableSeeder.php. A group without a name here is shown without one.
+export const TAG_GROUPS = {
+    restaurants: { 100: 'dishes', 80: 'countries', 60: 'features', 40: 'kinds of place', PAYMENT_KIND: 'kinds of payment', PAYMENT: 'payment methods' },
+};
+
 // The keys a block may lack: offered to every row (section 8: absent is their null).
 export const OPTIONAL_KEYS = ['name_ja', 'business_status', 'google_place_id'];
 
@@ -70,7 +90,8 @@ export function templateKeys(kind, places) {
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 
 // Checks the values of an edit against the type of their keys, then the low-level rules of the seeders.
-export function validateEdit(edit) {
+// kind: of the place, for the scores that have a scale (SCORE_SCALES): 0 to the last value of the scale.
+export function validateEdit(edit, kind) {
     for (const [key, value] of Object.entries(edit?.fields ?? {})) {
         const { type, nullable } = keyType(key, value);
         if (value === null) {
@@ -80,7 +101,8 @@ export function validateEdit(edit) {
         if (type === 'number' && typeof value !== 'number') throw new Error(`'${key}' must be a number`);
         // The columns are whole numbers (smallint for the scores, integer for the price): PHP would lint
         // 40000 or 2.5, and the seeding would fail or round.
-        const range = INTEGER_RANGES[key] ?? (key.startsWith('score') ? SMALLINT : null);
+        const scale = Object.hasOwn(SCORE_SCALES[kind] ?? {}, key) ? SCORE_SCALES[kind][key] : null;
+        const range = scale ? [0, scale.length - 1] : INTEGER_RANGES[key] ?? (key.startsWith('score') ? SMALLINT : null);
         if (range && (!Number.isInteger(value) || value < range[0] || value > range[1])) throw new Error(`'${key}' must be a whole number from ${range[0]} to ${range[1]}`);
         if (type === 'boolean' && typeof value !== 'boolean') throw new Error(`'${key}' must be true or false`);
         if (['text', 'longtext', 'datetime', 'url', 'status', 'id'].includes(type) && typeof value !== 'string') throw new Error(`'${key}' must be text`);
@@ -93,12 +115,12 @@ export function validateEdit(edit) {
 
 // Checks a new place ({ fields, tags?, lat, lon }): the values like those of an edit, a name and
 // coordinates, and only keys the kind already uses (a typing mistake must not become a column).
-export function validateNewPlace(place, keys) {
+export function validateNewPlace(place, keys, kind) {
     const fields = place?.fields;
     if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) throw new Error('fields must be an object');
     const unknown = Object.keys(fields).filter((key) => !keys.includes(key));
     if (unknown.length) throw new Error(`unexpected key '${unknown[0]}'`);
-    validateEdit(place);
+    validateEdit(place, kind);
     checkNewPlace(place);
 }
 

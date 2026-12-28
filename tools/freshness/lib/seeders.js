@@ -28,6 +28,35 @@ export const KINDS = {
     karaokes: 'KaraokesTableSeeder.php',
 };
 
+// The tags a place of a kind can have: [{ label, group }] from the tag seeder of the kind
+// (RestaurantTagsTableSeeder.php for RestaurantsTableSeeder.php), for the tag picker of the editor.
+// group: the type of the tag, as the seeder writes it: a number ('100'), or the name of a constant of
+// the model (PAYMENT_KIND of RestaurantTag::PAYMENT_KIND). The groups come highest number first, then
+// the constants in the order of the seeder; the tags of a group keep the order of the seeder.
+// [] when the kind has no tag seeder there (the fixtures of the tests).
+export function readTags(seedersDir, kind) {
+    let text;
+    try {
+        text = readFileSync(join(seedersDir, KINDS[kind].replace('sTableSeeder.php', 'TagsTableSeeder.php')), 'utf8');
+    } catch (error) {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+    }
+    // One block per tag, up to its closing "]);": the label and the type are found in it wherever
+    // they stand (a comment may come first).
+    const tags = text.split('::create([').slice(1).flatMap((rest) => {
+        const block = rest.slice(0, rest.indexOf(']);') + 1 || rest.length);
+        const label = block.match(/'label'\s*=>\s*'((?:\\.|[^'\\])*)'/)?.[1];
+        const type = block.match(/'type'\s*=>\s*([^,\s\]]+)/)?.[1];
+        if (label === undefined || type === undefined) return [];
+        return [{ label: label.replace(/\\(['\\])/g, '$1'), group: type.replace(/^'(.*)'$/, '$1').replace(/^.*::/, '') }];
+    });
+    const groups = [...new Set(tags.map((tag) => tag.group))];
+    const numeric = (group) => /^\d+$/.test(group);
+    groups.sort((a, b) => (numeric(a) && numeric(b) ? Number(b) - Number(a) : numeric(a) ? -1 : numeric(b) ? 1 : 0));
+    return groups.flatMap((group) => tags.filter((tag) => tag.group === group));
+}
+
 // The app's seeders, relative to this file (tools/freshness/lib/ -> source/database/seeders/).
 export const DEFAULT_SEEDERS_DIR = fileURLToPath(new URL('../../../source/database/seeders/', import.meta.url));
 

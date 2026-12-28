@@ -635,6 +635,74 @@ function getCurrentDetailsId() {
   return name == null ? null : name.getAttribute("detailId");
 }
 
+/* =========================================================================
+ * Score scales (what the scores mean)
+ * ========================================================================= */
+
+/**
+ * A tile of the details (the price, a score) was pressed: show its panel under the row, with the scale of the
+ * score, or hide it when it was open. One panel at a time: the others of the row close.
+ */
+function toggleScale(tile) {
+  const wasOpen = tile.getAttribute("aria-expanded") === "true";
+  for (const other of tile.parentElement.querySelectorAll("[data-scale]")) {
+    other.setAttribute("aria-expanded", "false");
+    const panel = document.getElementById(other.getAttribute("aria-controls"));
+    if (panel) {
+      panel.hidden = true;
+    }
+  }
+  const panel = document.getElementById(tile.getAttribute("aria-controls"));
+  if (!wasOpen && panel) {
+    tile.setAttribute("aria-expanded", "true");
+    panel.hidden = false;
+  }
+}
+
+/** The "?" of the list: open the legend of its columns (a <dialog>, so Escape closes it) */
+function showScoreLegend() {
+  const legend = document.getElementById("scoreLegend");
+  if (legend && typeof legend.showModal === "function" && !legend.open) {
+    legend.showModal();
+  }
+}
+
+/** The cross of the legend, or a click around it */
+function closeScoreLegend() {
+  const legend = document.getElementById("scoreLegend");
+  if (legend && legend.open) {
+    legend.close();
+  }
+}
+
+/** Whether the press of the current click started around the legend: a text selected in it may end outside */
+var scorePressOutside = false;
+document.addEventListener("pointerdown", (event) => {
+  scorePressOutside = outsideScoreLegend(event);
+});
+
+/** The dimmed page around the legend belongs to the dialog, and so does its border: the place of the pointer tells them apart */
+function outsideScoreLegend(event) {
+  const legend = document.getElementById("scoreLegend");
+  if (!legend) {
+    return false;
+  }
+  const box = legend.getBoundingClientRect();
+  return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+}
+
+// One listener for the page: the details of a place arrive later, as a fragment, with their tiles.
+document.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const tile = target && target.closest("[data-scale]");
+  if (tile) {
+    toggleScale(tile);
+  } else if (target && target.id === "scoreLegend" && scorePressOutside && outsideScoreLegend(event)) {
+    // Pressed and released around the legend, not on it
+    closeScoreLegend();
+  }
+});
+
 /** "Copy URL" button: put the given string in the clipboard */
 function copyStringToClipboard(str) {
   console.info("copyStringToClipboard: " + str);

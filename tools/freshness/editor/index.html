@@ -52,6 +52,19 @@
   #newPlace { margin: 12px 0; padding: 10px 12px; background: #1f2a24; border: 1px solid #3a5a48; border-radius: 4px; }
   #newPlace h2 { font-size: 15px; margin: 0 0 8px; }
   .actions { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+  /* A score with a written scale: a narrow field, and its scale beside it (after the message of the field) */
+  .fields input[type=number].scored { width: 5em; flex: none; }
+  .fields > div > .scale { padding-top: 4px; margin-left: 10px; font-size: 12px; color: #a9a9b3; white-space: nowrap; }
+  /* The tags of the kind, under the tags of a place: small chips in their groups, those of the place lit */
+  .fields > div.tagPicker { display: block; margin-bottom: 4px; }
+  .tagGroup { display: flex; align-items: baseline; margin-top: 3px; }
+  .tagGroup .chips { display: flex; flex-wrap: wrap; gap: 3px 4px; }
+  .tagGroup .groupName { flex: none; width: 9em; font-size: 12px; color: #8a8a96; }
+  .tagGroup .groupName:empty { display: none; } /* a kind whose groups have no name */
+  .tagPicker button { padding: 0 6px; font-size: 12px; line-height: 1.6; border: 1px solid #44444e; border-radius: 9px; background: none; color: #bdbdc7; cursor: pointer; }
+  .tagPicker button:hover { border-color: #8a8a96; }
+  .tagPicker button[aria-pressed="true"] { background: #3a5a48; border-color: #5fd38d; color: #e8ffe8; }
+  .unknownTags { margin: 4px 0 0; font-size: 12px; color: #f0a24b; }
   .autofill { margin: 6px 0 0; font-size: 12px; color: #bdbdc7; white-space: pre-line; }
   .autofill:empty { display: none; }
 </style>
@@ -86,7 +99,7 @@
 // lost: the edits dropped that way, to show; added: per place id, the keys added to its form, unsaved.
 // templates: per kind, the keys of the form of a new place. autofill: { id, text }, what the last
 // autofill of a place did, shown in its form.
-const state = { places: [], revisions: {}, keys: {}, templates: {}, types: {}, report: null, open: null, saving: {}, generation: {}, lost: [], added: {}, loading: null, autofill: null };
+const state = { places: [], revisions: {}, keys: {}, templates: {}, types: {}, scales: {}, tags: {}, tagGroups: {}, report: null, open: null, saving: {}, generation: {}, lost: [], added: {}, loading: null, autofill: null };
 const $ = (id) => document.getElementById(id);
 const field = (p, key) => p.fields.find((f) => f.key === key)?.value;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -122,7 +135,7 @@ async function reload() {
     for (const kind of Object.keys(data.revisions)) {
         if (state.revisions[kind] !== undefined && state.revisions[kind] !== data.revisions[kind]) state.generation[kind] = (state.generation[kind] ?? 0) + 1;
     }
-    Object.assign(state, { places: data.places, revisions: data.revisions, keys: data.keys, templates: data.templates ?? {}, types: data.types });
+    Object.assign(state, { places: data.places, revisions: data.revisions, keys: data.keys, templates: data.templates ?? {}, types: data.types, scales: data.scales ?? {}, tags: data.tags ?? {}, tagGroups: data.tagGroups ?? {} });
     // The form follows its place, found again by name and coordinates: its position may have changed.
     const same = open && samePlace(open);
     state.open = same ? same.id : null;
@@ -224,6 +237,7 @@ function render() {
     $('count').textContent = `${rows.length} of ${state.places.length}`;
     $('rows').innerHTML = rows.map((p) => `
         <tr class="row${state.open === p.id ? ' open' : ''}" data-id="${p.id}">${rowCells(p)}</tr>${state.open === p.id ? `<tr class="form" data-id="${p.id}"><td colspan="9">${form(p)}</td></tr>` : ''}`).join('');
+    syncTagPickers();
 }
 
 const STATUSES = ['OPERATIONAL', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY', 'REPLACED', 'RELOCATED'];
@@ -237,14 +251,60 @@ function keyInfo(key, value) {
 const keyType = (key, value) => keyInfo(key, value).type;
 const nullable = (key, value) => keyInfo(key, value).nullable;
 
-// The input of one key, from its type.
-function input(key, value) {
+// The scale of a score of a kind (the word of each value from 0), from the server; null for a key without one.
+const scaleOf = (kind, key) => (Object.hasOwn(state.scales[kind] ?? {}, key) ? state.scales[kind][key] : null);
+// The reminder of a scale, shown after the field and its message: "0 horrible · 1 meh... · 2 good".
+function scaleHint(kind, key) {
+    const scale = scaleOf(kind, key);
+    return scale ? `<span class="scale" data-scale-of="${esc(key)}">${scale.map((word, value) => `${value} ${esc(word)}`).join(' · ')}</span>` : '';
+}
+// One row of a form: the label, the input, the message of the field, and the scale of a score.
+const fieldRow = (kind, key, value) => `<label>${esc(key)}</label><div>${input(key, value, kind)}<span class="state"></span>${scaleHint(kind, key)}</div>`;
+
+// The tag picker: the tags of the kind (from its tag seeder) under the tags of a place, in their
+// groups, as buttons that add a tag to the field or take it out. Those the field has are pressed,
+// and a tag of the field that the kind does not have is told: the site drops it without a word.
+// Nothing for a kind without tags to offer.
+function tagPicker(kind) {
+    const known = state.tags[kind] ?? [];
+    if (!known.length) return '';
+    const groups = [...new Set(known.map((tag) => tag.group))];
+    const rows = groups.map((group) => `<div class="tagGroup"><span class="groupName">${esc(state.tagGroups[kind]?.[group] ?? '')}</span><span class="chips">${known.filter((tag) => tag.group === group).map((tag) => `<button type="button" data-tag="${esc(tag.label)}" aria-pressed="false">${esc(tag.label)}</button>`).join('')}</span></div>`).join('');
+    return `<span></span><div class="tagPicker" data-kind="${esc(kind)}">${rows}<p class="unknownTags" hidden></p></div>`;
+}
+// Brings the picker next to a tags field in line with what the field holds.
+function syncTagPicker(tagsEl) {
+    const picker = tagsEl?.closest('.fields')?.querySelector('.tagPicker');
+    if (!picker) return;
+    const tags = parseTags(tagsEl.value);
+    for (const button of picker.querySelectorAll('button[data-tag]')) button.setAttribute('aria-pressed', String(tags.includes(button.dataset.tag)));
+    const known = new Set((state.tags[picker.dataset.kind] ?? []).map((tag) => tag.label));
+    const unknown = tags.filter((tag) => !known.has(tag));
+    const note = picker.querySelector('.unknownTags');
+    note.hidden = unknown.length === 0;
+    note.textContent = unknown.length ? `Not a tag of the ${picker.dataset.kind} (the site ignores ${unknown.length > 1 ? 'them' : 'it'}): ${unknown.join(', ')}` : '';
+}
+const syncTagPickers = () => document.querySelectorAll('[data-tags]').forEach(syncTagPicker);
+// A button of the picker was pressed: the tag goes at the end of the field, or out of it. Returns the field.
+function toggleTag(button) {
+    const tagsEl = button.closest('.fields').querySelector('[data-tags]');
+    const tags = parseTags(tagsEl.value);
+    const tag = button.dataset.tag;
+    tagsEl.value = (tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag]).join(', ');
+    syncTagPicker(tagsEl);
+    return tagsEl;
+}
+
+// The input of one key, from its type. kind: of the place, for the range of a score that has a scale.
+function input(key, value, kind) {
     const type = keyType(key, value);
     // The id of a place (the number in its addresses) is shown, never edited: no data-key, so nothing saves it
     if (type === 'fixed') return `<input type="text" value="${esc(value)}" disabled title="The number in the addresses of the place: it never changes">`;
     const name = `data-key="${esc(key)}"`;
     if (type === 'status') return `<select ${name}><option value=""${value == null ? ' selected' : ''}>(none)</option>${STATUSES.map((s) => `<option${value === s ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
     if (type === 'boolean') return `<input type="checkbox" ${name} data-type="boolean"${value ? ' checked' : ''}>`;
+    const scale = scaleOf(kind, key);
+    if (type === 'number' && scale) return `<input type="number" class="scored" min="0" max="${scale.length - 1}" step="1" ${name} data-type="number" data-nullable="${nullable(key, value)}" value="${value ?? ''}">`;
     if (type === 'number') return `<input type="number" step="any" ${name} data-type="number" data-nullable="${nullable(key, value)}" value="${value ?? ''}">`;
     // (A newline first: the HTML parser drops one right after the tag, and it would eat the value's own.)
     if (type === 'longtext') return `<textarea ${name} data-type="text">\n${esc(value)}</textarea>`;
@@ -256,9 +316,10 @@ function form(p) {
     const present = new Set([...p.fields.map((f) => f.key), ...added]);
     const addable = (state.keys[p.kind] ?? []).filter((k) => !present.has(k));
     const shown = [...p.fields, ...added.map((key) => ({ key, value: key === 'business_status' ? null : '' }))];
-    const rows = shown.map(({ key, value }) => `<label>${esc(key)}</label><div>${input(key, value)}<span class="state"></span></div>`).join('');
+    const rows = shown.map(({ key, value }) => fieldRow(p.kind, key, value)).join('');
     return `<div class="fields">${rows}
         <label>tags</label><div><input type="text" data-tags value="${esc((p.tags ?? []).join(', '))}"><span class="state"></span></div>
+        ${tagPicker(p.kind)}
         <label>coordinates</label><div><input type="text" data-coords value="${p.lat}, ${p.lon}" placeholder="lat, lon"><span class="state"></span></div>
         <label>add a key</label><div><select data-add><option value="">…</option>${addable.map((k) => `<option>${esc(k)}</option>`).join('')}</select></div>
       </div><p class="muted">Line ${p.line} of ${p.kind}. A field saves when you leave it.</p>
@@ -278,12 +339,13 @@ function newPlaceForm(kind, values = {}) {
     };
     const rows = (state.templates[kind] ?? ['name']).map((key) => {
         const value = Object.hasOwn(values, key) ? values[key] : blank(key);
-        return `<label>${esc(key)}</label><div>${input(key, value)}<span class="state"></span></div>`;
+        return fieldRow(kind, key, value);
     }).join('');
     return `<h2>New place</h2><div class="fields">
         <label>kind</label><div><select data-new-kind>${Object.keys(state.revisions).map((k) => `<option${k === kind ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
         ${rows}
         <label>tags</label><div><input type="text" data-tags value="${esc(values[TAGS] ?? '')}" placeholder="ramen, japanese"><span class="state"></span></div>
+        ${tagPicker(kind)}
         <label>coordinates</label><div><input type="text" data-coords value="${esc(values[COORDS] ?? '')}" placeholder="lat, lon"><span class="state"></span></div>
       </div><p class="muted">Written after the last place of the seeder. Empty name_ja, business_status and google_place_id get no line; another key can be added once the place exists.</p>
       <div class="actions"><button data-autofill title="${AUTOFILL_TITLE}">Autofill from the links</button><button data-create>Create</button><button data-cancel>Cancel</button><span class="state"></span></div>
@@ -320,6 +382,8 @@ function valueOf(el) {
     if (el.dataset.nullable === 'true' && text.trim() === '' && !el.validity.badInput) return null;
     if (el.dataset.type === 'number') {
         if (el.validity.badInput || text.trim() === '' || !Number.isFinite(Number(text))) throw new Error('must be a number');
+        // A score with a scale: a whole number of the scale (the server checks it too)
+        if (el.max !== '' && (el.validity.rangeOverflow || el.validity.rangeUnderflow || el.validity.stepMismatch)) throw new Error(`must be a whole number from ${el.min} to ${el.max}`);
         return Number(text);
     }
     return text;
@@ -463,8 +527,12 @@ function removePlace(id, stateEl) {
 
 // Autofill: the server reads the Google Maps link and the Tabelog link of the form (lib/autofill.js)
 // and answers what they say; only what is empty is filled. What the form already has and the links
-// say otherwise is listed, not changed.
-const AUTOFILL_TITLE = 'Reads the Google Maps link and the Tabelog link, and fills the empty fields: names, location, type, coordinates, website, status, payment tags';
+// say otherwise is listed, not changed. Without a Tabelog link, the server searches Tabelog for the
+// place of the Google link, by the names of the form.
+const AUTOFILL_TITLE = 'Reads the Google Maps link and the Tabelog link (searched on Tabelog when empty), and fills the empty fields: names, Google place id, Tabelog link, location, type, coordinates, website, status, payment tags';
+// The keys whose other value in the links is not worth a line: the id computed from an old Google
+// link is often an older id of the same place, and `check` is the judge of the one the place has.
+const QUIET_KEYS = ['google_place_id'];
 const isEmpty = (value) => value === null || value === undefined || String(value).trim() === '';
 // About 30 m: the pin of Google and the one of Tabelog are rarely the same to the last decimal.
 const farFrom = (place, other) => Math.abs(place.lat - other.lat) > 0.0003 || Math.abs(place.lon - other.lon) > 0.0003;
@@ -479,7 +547,7 @@ function sortAutofill(result, current, coordinates) {
         const now = current(key);
         if (now === undefined) { kept.push(`${key} has no field in this form: ${source} says "${value}"`); continue; }
         if (isEmpty(now)) { fields[key] = value; filled.push(`${key} (${source})`); }
-        else if (String(now).trim() !== String(value)) kept.push(`${key} kept: ${source} says "${value}"`);
+        else if (String(now).trim() !== String(value) && !QUIET_KEYS.includes(key)) kept.push(`${key} kept: ${source} says "${value}"`);
     }
     const found = result.lat !== null && result.lon !== null ? { lat: result.lat, lon: result.lon } : null;
     const place = found && !coordinates;
@@ -492,9 +560,10 @@ function sortAutofill(result, current, coordinates) {
 }
 
 // needName: whether the form has no name yet (the server reads one more page of Tabelog to find one).
-function askAutofill(kind, links, tags, needName) {
+// names: { name, name_ja } of the form, the words of the search of Tabelog.
+function askAutofill(kind, links, tags, needName, names) {
     if (isEmpty(links.google_maps_link) && isEmpty(links.tabelog_link)) throw new Error('enter a Google Maps link or a Tabelog link first');
-    return api('/api/autofill', { method: 'POST', body: { kind, ...links, tags, need_name: needName } });
+    return api('/api/autofill', { method: 'POST', body: { kind, ...links, tags, need_name: needName, ...names } });
 }
 
 // One autofill at a time per form: the button waits for the answer of its click.
@@ -516,11 +585,12 @@ async function autofillNew(section) {
     const coordsEl = section.querySelector('[data-coords]');
     const sentTags = tagsEl.value;
     const links = { google_maps_link: input('google_maps_link')?.value, tabelog_link: input('tabelog_link')?.value };
+    const names = { name: input('name')?.value, name_ja: input('name_ja')?.value };
     section.querySelector('.autofill').textContent = '';
     let result;
     try {
         setState(stateEl, '', 'reading the links…');
-        result = await askAutofill(kind, links, parseTags(sentTags), isEmpty(input('name')?.value));
+        result = await askAutofill(kind, links, parseTags(sentTags), isEmpty(names.name), names);
     } catch (error) {
         return setState(stateEl, 'error', error.message);
     }
@@ -528,12 +598,14 @@ async function autofillNew(section) {
     if (!section.contains(stateEl)) return;
     // A link corrected meanwhile: the answer is about the old one.
     if (input('google_maps_link')?.value !== links.google_maps_link || input('tabelog_link')?.value !== links.tabelog_link) return setState(stateEl, 'error', 'a link changed meanwhile: try again');
+    // A name corrected meanwhile: Tabelog was searched for the old one.
+    if (Object.keys(names).some((key) => input(key)?.value !== names[key])) return setState(stateEl, 'error', 'a name changed meanwhile: try again');
     // The tags of the answer were made from those sent: typed over meanwhile, they stay as typed.
     if (tagsEl.value !== sentTags) result.tags = null;
     const sorted = sortAutofill(result, (key) => input(key)?.value, isEmpty(coordsEl.value) ? null : parseCoordinates(coordsEl.value) ?? { lat: NaN, lon: NaN });
     for (const [key, value] of Object.entries(sorted.fields)) input(key).value = value;
     if (sorted.coordinates) coordsEl.value = `${sorted.coordinates.lat}, ${sorted.coordinates.lon}`;
-    if (result.tags) tagsEl.value = result.tags.list.join(', ');
+    if (result.tags) { tagsEl.value = result.tags.list.join(', '); syncTagPicker(tagsEl); }
     section.querySelector('.autofill').textContent = sorted.text;
     setState(stateEl, sorted.changes ? 'saved' : '', sorted.changes ? 'filled: check, then Create' : '');
 }
@@ -541,7 +613,8 @@ async function autofillNew(section) {
 // The form of a place of the list: what is empty is filled and saved, in one edit. The answer is
 // about the place as it was when its links were sent, so the edit is only written if, at the moment
 // it is sent (after the saves queued before it), the place is the same, saved and in its open form:
-// the same two links, the same tags, and nothing in the fields to fill.
+// the same two links, the same two names (the words of the search of Tabelog), the same tags, and
+// nothing in the fields to fill.
 async function autofillPlace(id, stateEl) {
     const kind = id.split('/')[0];
     const show = (text) => { state.autofill = { id, text }; const p = document.querySelector(`tr.form[data-id="${CSS.escape(id)}"] .autofill`); if (p) p.textContent = text; };
@@ -557,6 +630,7 @@ async function autofillPlace(id, stateEl) {
     // place is found again by what it was.
     const asked = clicked && (state.generation[kind] === generation && !state.loading ? state.places.find((p) => p.id === id) : samePlace(clicked));
     const links = asked && { google_maps_link: field(asked, 'google_maps_link') ?? null, tabelog_link: field(asked, 'tabelog_link') ?? null };
+    const names = asked && { name: asked.name, name_ja: field(asked, 'name_ja') ?? null };
     const tags = (asked?.tags ?? []).join();
     // What the open form of the place holds for a key (undefined: no form, or no input for the key), as typed.
     const typed = (selector) => document.querySelector(`tr.form[data-id="${CSS.escape(id)}"] ${selector}`)?.value;
@@ -567,13 +641,14 @@ async function autofillPlace(id, stateEl) {
         const place = samePlace(asked);
         if (!place || place.id !== id || (place.tags ?? []).join() !== tags) return false;
         if (typed('[data-tags]') !== undefined && parseTags(typed('[data-tags]')).join() !== tags) return false;
+        if (place.name !== names.name || (field(place, 'name_ja') ?? null) !== names.name_ja || Object.keys(names).some((key) => !same(typedKey(key), names[key]))) return false;
         if (Object.keys(links).some((key) => (field(place, key) ?? null) !== links[key] || !same(typedKey(key), links[key]))) return false;
         return Object.keys(fields).every((key) => isEmpty(field(place, key)) && isEmpty(typedKey(key)));
     };
     let result;
     try {
         if (!asked || asked.id !== id || !unchanged()) throw new Error('the list changed: try again');
-        result = await askAutofill(kind, links, asked.tags ?? [], isEmpty(asked.name));
+        result = await askAutofill(kind, links, asked.tags ?? [], isEmpty(asked.name), names);
     } catch (error) {
         return setState(stateEl, 'error', error.message);
     }
@@ -613,10 +688,10 @@ function showFilled(id, edit, tagsBefore) {
         const el = tr.querySelector(`[data-key="${CSS.escape(key)}"]`);
         if (el) { if (isEmpty(el.value)) el.value = value; continue; }
         // A key the place did not have: its line, above the tags, and no longer a key to add
-        tagsEl.parentElement.previousElementSibling.insertAdjacentHTML('beforebegin', `<label>${esc(key)}</label><div>${input(key, value)}<span class="state"></span></div>`);
+        tagsEl.parentElement.previousElementSibling.insertAdjacentHTML('beforebegin', fieldRow(id.split('/')[0], key, value));
         for (const option of tr.querySelectorAll('[data-add] option')) if (option.textContent === key) option.remove();
     }
-    if (edit.tags && parseTags(tagsEl.value).join() === tagsBefore) tagsEl.value = edit.tags.join(', ');
+    if (edit.tags && parseTags(tagsEl.value).join() === tagsBefore) { tagsEl.value = edit.tags.join(', '); syncTagPicker(tagsEl); }
 }
 
 // Creates the place of the form: every field is read first, and nothing is sent while one is wrong.
@@ -663,12 +738,16 @@ $('addPlace').addEventListener('click', () => {
     const section = $('newPlace');
     if (!section.hidden) return section.querySelector('[data-key="name"]')?.focus();
     section.innerHTML = newPlaceForm($('kind').value || Object.keys(state.revisions)[0]);
+    syncTagPickers();
     section.hidden = false;
     section.querySelector('[data-key="name"]')?.focus();
 });
 $('newPlace').addEventListener('click', (event) => {
     const section = $('newPlace');
     if (event.target.closest('[data-cancel]')) { section.hidden = true; section.innerHTML = ''; return; }
+    // A tag of the picker: only the field changes, "Create" writes
+    const chip = event.target.closest('.tagPicker button[data-tag]');
+    if (chip) return void toggleTag(chip);
     const fill = event.target.closest('[data-autofill]');
     if (fill) return whileDisabled(fill, () => autofillNew(section));
     if (event.target.closest('[data-create]')) createPlace(section);
@@ -677,9 +756,16 @@ $('newPlace').addEventListener('change', (event) => {
     if (event.target.dataset.newKind === undefined) return;
     const section = $('newPlace');
     section.innerHTML = newPlaceForm(event.target.value, typedValues(section));
+    syncTagPickers();
 });
 
 $('rows').addEventListener('click', (event) => {
+    // A tag of the picker: the field changes and is saved, as when it is left after typing
+    const chip = event.target.closest('.tagPicker button[data-tag]');
+    if (chip) {
+        const tagsEl = toggleTag(chip);
+        return save(chip.closest('tr').dataset.id, { tags: parseTags(tagsEl.value) }, tagsEl.parentElement.querySelector('.state'));
+    }
     const fill = event.target.closest('button[data-autofill]');
     if (fill) return whileDisabled(fill, () => autofillPlace(fill.closest('tr').dataset.id, fill.parentElement.querySelector('.state')));
     const remove = event.target.closest('button[data-remove]');
@@ -733,6 +819,9 @@ $('rows').addEventListener('change', (event) => {
 $('rows').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && event.target.matches('input')) event.target.blur();
 });
+
+// The picker follows what is typed in a tags field
+document.addEventListener('input', (event) => { if (event.target.dataset?.tags !== undefined) syncTagPicker(event.target); });
 
 for (const id of ['q', 'kind', 'status', 'visited', 'verdict', 'nameja']) $(id).addEventListener('input', render);
 $('report').addEventListener('change', (e) => loadReport(e.target.value));

@@ -84,6 +84,25 @@ export async function fetchTabelogStatus(link, { fetch = globalThis.fetch } = {}
     return tabelogStatus(await fetchTabelogPage(link, { fetch }));
 }
 
+// The restaurants of a page of search results, [{ link, name }], in the order of the page. Tabelog
+// writes each one twice (the list and its map): once each here.
+export function tabelogSearchResults(html) {
+    const results = new Map();
+    for (const [, tag, name] of html.matchAll(/<a\s([^>]*\blist-rst__rst-name-target\b[^>]*)>([^<]*)<\/a>/g)) {
+        const link = tabelogJapaneseLink(decodeEntities(tag.match(/\bhref="([^"]+)"/)?.[1] ?? ''));
+        if (link && !results.has(link)) results.set(link, { link, name: decodeEntities(name).trim() });
+    }
+    return [...results.values()];
+}
+
+// Searches Tabelog for a keyword among the restaurants of Tokyo, or of one of its areas (A1303 is
+// Shibuya, Ebisu and Daikanyama): the first page of results. A short name ("つじ田") finds the
+// branches of all Tokyo before ours, hence the area.
+export async function searchTabelog(keyword, { fetch = globalThis.fetch, area = null } = {}) {
+    const address = `https://tabelog.com/tokyo/${area ? `${area}/` : ''}rstLst/?sw=${encodeURIComponent(keyword)}`;
+    return tabelogSearchResults(await fetchTabelogPage(address, { fetch }));
+}
+
 // The Japanese names, for `npm run names -- --tabelog`.
 
 // The Japanese page of a Tabelog link: the language folder of a translated page (tabelog.com/en/,

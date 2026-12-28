@@ -18,7 +18,7 @@ class RestaurantsTableSeeder extends Seeder
      * one; removing a place never lowers it, so the address of a removed place is not given to another
      * (doc/03-data-model.md, "Seeders"). Kept up to date by the seeder editor (tools/freshness).
      */
-    public const HIGHEST_ID_GIVEN = 238;
+    public const HIGHEST_ID_GIVEN = 239;
 
     /**
      * Fill the restaurants table
@@ -1482,6 +1482,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Hacienda del Cielo',
             'name_ja' => 'アシエンダ デル シエロ',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJDxVYR0WLGGARVrfI38KyHZE',
             'location' => 'Daikanyama',
             'type' => 'Mexican',
             'lunch_price' => 1500,
@@ -2337,6 +2338,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Ramen Shibuhide',
             'name_ja' => 'らあめん渋英',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJd9MX2leLGGAR70ut2n14lPs',
             'location' => 'Shibuya, Dogenzaka',
             'type' => 'Ramen',
             'lunch_price' => 1190,
@@ -3210,6 +3212,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Mandala',
             'name_ja' => 'ネパール料理&BAR MANDALA',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJIQowZ1eLGGAR_pGgn639HWg',
             'location' => 'Shibuya, Sakuragaoka',
             'type' => 'Indian',
             'lunch_price' => 1060,
@@ -4060,6 +4063,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Pizza&Italian Leo',
             'name_ja' => 'Pizza&Italian Leo',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJlUFdPpaLGGARolhqGiw2GC0',
             'location' => 'Shibuya, Stream',
             'type' => 'Grill',
             'lunch_price' => 1190,
@@ -4254,6 +4258,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Gyukatsu Motomura',
             'name_ja' => '牛かつもと村',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJwUpCeFmLGGARHzBpu0-r6VI',
             'location' => 'Shibuya, 2Chome',
             'type' => 'Gyukatsu',
             'lunch_price' => 1750,
@@ -4790,6 +4795,7 @@ class RestaurantsTableSeeder extends Seeder
             'name' => 'Gabulicious',
             'name_ja' => 'ワイン酒場 GabuLicious',
             'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJsTZ9BFaLGGARKd_WR7g2B6E',
             'location' => 'Shibuya, Dogenzaka',
             'type' => 'Cafe Bar',
             'lunch_price' => 1000,
@@ -6008,6 +6014,31 @@ class RestaurantsTableSeeder extends Seeder
         ]);
         $resto->attachTags(['thai', 'gapao', 'green curry', 'no smoking']);
         $resto->fillCoordinatesFromString('35.661677, 139.697643');
+
+        $resto = Restaurant::create([
+            'id' => 239,
+            'name' => 'Tsujita',
+            'name_ja' => 'つじ田',
+            'business_status' => 'OPERATIONAL',
+            'google_place_id' => 'ChIJvYyYvR6LGGARNIgSKDS__z8',
+            'location' => 'Shibuya, Fukuras',
+            'type' => 'Tsukemen',
+            'lunch_price' => 1400,
+            'points' => 'Very good, tasty tsukemen. Ramen also available. Counter only.',
+            'experience' => 'There is often a small line at peak hours. The meat is quite good and the soup very tasty. The counter is rather large and the stools decent. Some cool shamisen music is playing. The entrance is outside at the back of the Fukuras building.',
+            'visited' => true,
+            'visit_date' => '2026-12-24 13:00:00',
+            'google_maps_link' => 'https://www.google.com/maps/place/%E3%81%A4%E3%81%98%E7%94%B0+%E6%B8%8B%E8%B0%B7%E3%83%95%E3%82%AF%E3%83%A9%E3%82%B9%E5%BA%97/@35.6584523,139.6978397,17.44z/data=!3m1!5s0x60188b5798ff35db:0xf0e11d7ff4e9fb47!4m6!3m5!1s0x60188b1ebd988cbd:0x3fffbf3428128834!8m2!3d35.6576678!4d139.7000966!16s%2Fg%2F11fpg6_l9z?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D',
+            'tabelog_link' => 'https://tabelog.com/tokyo/A1303/A130301/13240890/',
+            'official_website' => 'https://tsukemen-tsujita.com/menu/',
+            'score_lunch' => 2,
+            'score_place' => 1,
+            'score_food' => 2,
+            'score_price' => 1,
+            'score_date' => 0,
+        ]);
+        $resto->attachTags(['e-money', 'Suica', 'tsukemen', 'noodles', 'ramen']);
+        $resto->fillCoordinatesFromString('35.6576678, 139.7000966');
 
         // JS curry stand became js steak stand !!
         // try the other js curry stand
